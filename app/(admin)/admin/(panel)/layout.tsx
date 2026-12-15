@@ -1,7 +1,7 @@
 /**
- * Admin root layout. Mounts admin-kit's shell + sidebar and gates the
- * whole /admin tree behind `requireUser()` (redirects to /login if not
- * signed in).
+ * Admin panel layout. Mounts admin-kit's shell + sidebar and gates every
+ * page in this group behind `requireUser()`. /admin/login sits outside the
+ * group: gating it too makes it redirect to itself forever.
  *
  * Nav items are filtered by the active role via `rbac.filterNav()` —
  * items whose `requires` permission the role lacks are hidden.
@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { rbac } from "@/rbac";
 
-export default async function AdminRootLayout({
+export default async function AdminPanelLayout({
   children,
 }: {
   children: React.ReactNode;
