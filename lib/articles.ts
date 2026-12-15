@@ -120,3 +120,13 @@ export async function getArticleBySlugForRender(
     .limit(1);
   return rows[0] ?? null;
 }
+
+/** Slug + last edit of everything the public index lists, for the sitemap. */
+export async function listArticleSitemapEntries() {
+  return db
+    .select({ slug: articles.slug, updatedAt: articles.updatedAt })
+    .from(articles)
+    .where(
+      and(eq(articles.status, "published"), isNotNull(articles.publishedAt)),
+    );
+}

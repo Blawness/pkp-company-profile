@@ -147,21 +147,8 @@ body {
   }
 }
 
-@keyframes accordion-up {
-  from {
-    height: var(--radix-accordion-content-height);
-  }
-  to {
-    height: 0;
-  }
-}
-
 .animate-accordion-down {
   animation: accordion-down 200ms ease-out;
-}
-
-.animate-accordion-up {
-  animation: accordion-up 200ms ease-out;
 }
 
 /* Article / portfolio body copy. The HTML is injected as a string via

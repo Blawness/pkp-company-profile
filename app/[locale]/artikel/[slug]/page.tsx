@@ -1,10 +1,11 @@
 import React from "react";
 import { draftMode } from "next/headers";
+import { notFound } from "next/navigation";
 import { getArticleBySlugForRender } from "@/lib/articles";
 import Image from "next/image";
 import { ArticleContent } from "@/components/article/ArticleContent";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { buildAlternates } from "@/lib/seo/site";
+import { buildAlternates, buildOpenGraph } from "@/lib/seo/site";
 import { Section } from "@/components/ui/Section";
 import { Button } from "@/components/ui/Button";
 
@@ -20,9 +21,7 @@ export async function generateMetadata({
   const preview = (await draftMode()).isEnabled;
   const post = await getArticleBySlugForRender(slug, preview);
 
-  if (!post) {
-    return { title: "Artikel Tidak Ditemukan", robots: { index: false } };
-  }
+  if (!post) notFound();
 
   return {
     title: post.metaTitle ?? post.title,
@@ -30,15 +29,13 @@ export async function generateMetadata({
       post.metaDescription ?? post.excerpt ?? `Artikel: ${post.title}`,
     alternates: buildAlternates(locale, `artikel/${slug}`),
     openGraph: {
+      ...buildOpenGraph(locale, `artikel/${slug}`, {
+        title: post.title,
+        description: post.excerpt ?? undefined,
+        image: post.ogImage || post.coverImageUrl,
+      }),
       type: "article",
-      title: post.title,
-      description: post.excerpt ?? undefined,
       publishedTime: post.publishedAt?.toISOString(),
-      images: post.ogImage
-        ? [post.ogImage]
-        : post.coverImageUrl
-          ? [post.coverImageUrl]
-          : [],
     },
   };
 }
@@ -52,13 +49,7 @@ export default async function ArtikelDetailPage({
   const preview = (await draftMode()).isEnabled;
   const post = await getArticleBySlugForRender(slug, preview);
 
-  if (!post) {
-    return (
-      <Section tone="canvas">
-        <p className="text-base text-ink-muted">Artikel tidak ditemukan.</p>
-      </Section>
-    );
-  }
+  if (!post) notFound();
 
   const jsonLd = {
     "@context": "https://schema.org",

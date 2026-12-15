@@ -5,7 +5,7 @@ import "../globals.css";
 import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
 import { BaseLayout } from "@/components/layout/BaseLayout";
-import { siteUrl } from "@/lib/seo/site";
+import { buildOpenGraph, siteUrl } from "@/lib/seo/site";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -47,14 +47,10 @@ export async function generateMetadata({
       template: `%s | ${t("title")}`,
     },
     description: tHome("description"),
-    openGraph: {
-      type: "website",
-      siteName: t("title"),
-      locale: locale === "id" ? "id_ID" : "en_US",
-      url: siteUrl,
+    openGraph: buildOpenGraph(locale, "", {
       title: t("title"),
       description: tHome("description"),
-    },
+    }),
     twitter: {
       card: "summary_large_image",
     },

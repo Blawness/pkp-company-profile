@@ -2,7 +2,7 @@ import React from "react";
 import { draftMode } from "next/headers";
 import { listPublishedPortfolios } from "@/lib/portfolios";
 import { PortfolioCard } from "../../components/sections/PortfolioCard";
-import { buildAlternates } from "@/lib/seo/site";
+import { buildAlternates, buildOpenGraph } from "@/lib/seo/site";
 import { HeroSection } from "@/components/sections/HeroSection";
 import { Section } from "@/components/ui/Section";
 
@@ -14,10 +14,13 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
+  const title = "Portofolio";
+  const description =
+    "Daftar portofolio dan proyek yang telah diselesaikan oleh PT Presisi Konsulindo Prima.";
   return {
-    title: "Portofolio",
-    description:
-      "Daftar portofolio dan proyek yang telah diselesaikan oleh PT Presisi Konsulindo Prima.",
+    title,
+    description,
+    openGraph: buildOpenGraph(locale, "portofolio", { title, description }),
     alternates: buildAlternates(locale, "portofolio"),
     robots: (await draftMode()).isEnabled ? { index: false } : undefined,
   };

@@ -9,7 +9,7 @@ import { IndexedItem } from "@/components/ui/IndexedItem";
 import { FrameReveal } from "@/components/animations/FrameReveal";
 import { services } from "@/lib/data/services";
 import { FALLBACK_HERO_IMAGE, getHeroImageUrl } from "@/lib/api/pexels";
-import { buildAlternates, localizedUrl } from "@/lib/seo/site";
+import { buildAlternates, buildOpenGraph } from "@/lib/seo/site";
 
 export async function generateMetadata({
   params,
@@ -25,11 +25,10 @@ export async function generateMetadata({
     title: { absolute: t("title") },
     description: t("description"),
     alternates: buildAlternates(locale, ""),
-    openGraph: {
+    openGraph: buildOpenGraph(locale, "", {
       title: t("title"),
       description: t("description"),
-      url: localizedUrl(locale, ""),
-    },
+    }),
   };
 }
 

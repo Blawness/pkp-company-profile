@@ -1,10 +1,11 @@
 import React from "react";
 import { draftMode } from "next/headers";
+import { notFound } from "next/navigation";
 import { getPortfolioBySlugForRender } from "@/lib/portfolios";
 import Image from "next/image";
 import { ArticleContent } from "@/components/article/ArticleContent";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { buildAlternates } from "@/lib/seo/site";
+import { buildAlternates, buildOpenGraph } from "@/lib/seo/site";
 import { Section } from "@/components/ui/Section";
 import { Button } from "@/components/ui/Button";
 
@@ -19,20 +20,18 @@ export async function generateMetadata({
   const preview = (await draftMode()).isEnabled;
   const portfolio = await getPortfolioBySlugForRender(slug, preview);
 
-  if (!portfolio) {
-    return { title: "Portofolio Tidak Ditemukan", robots: { index: false } };
-  }
+  if (!portfolio) notFound();
 
   return {
     title: portfolio.title,
     description:
       portfolio.excerpt || `Detail proyek portofolio: ${portfolio.title}`,
     alternates: buildAlternates(locale, `portofolio/${slug}`),
-    openGraph: {
+    openGraph: buildOpenGraph(locale, `portofolio/${slug}`, {
       title: portfolio.title,
       description: portfolio.excerpt ?? undefined,
-      images: portfolio.coverImageUrl ? [portfolio.coverImageUrl] : [],
-    },
+      image: portfolio.coverImageUrl,
+    }),
   };
 }
 
@@ -45,13 +44,7 @@ export default async function PortofolioDetailPage({
   const preview = (await draftMode()).isEnabled;
   const portfolio = await getPortfolioBySlugForRender(slug, preview);
 
-  if (!portfolio) {
-    return (
-      <Section tone="canvas">
-        <p className="text-base text-ink-muted">Portofolio tidak ditemukan.</p>
-      </Section>
-    );
-  }
+  if (!portfolio) notFound();
 
   const jsonLd = {
     "@context": "https://schema.org",

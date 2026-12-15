@@ -137,3 +137,16 @@ export async function getPortfolioBySlugForRender(
   if (!row) return null;
   return { ...row, gallery: mapGallery(row.gallery) };
 }
+
+/** Slug + last edit of everything the public index lists, for the sitemap. */
+export async function listPortfolioSitemapEntries() {
+  return db
+    .select({ slug: portfolios.slug, updatedAt: portfolios.updatedAt })
+    .from(portfolios)
+    .where(
+      and(
+        eq(portfolios.status, "published"),
+        isNotNull(portfolios.publishedAt),
+      ),
+    );
+}

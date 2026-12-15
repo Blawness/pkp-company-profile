@@ -36,3 +36,24 @@ export function buildAlternates(
     canonical: localizedUrl(locale, path),
   };
 }
+
+/**
+ * Build `openGraph` metadata. Next.js replaces (not merges) the layout's
+ * openGraph when a page sets its own, so every page goes through here to keep
+ * the site name, locale and fallback share image.
+ */
+export function buildOpenGraph(
+  locale: string,
+  path: string,
+  data: { title: string; description?: string; image?: string | null },
+) {
+  return {
+    type: "website" as const,
+    siteName: "PT Presisi Konsulindo Prima",
+    locale: "id_ID",
+    url: localizedUrl(locale, path),
+    title: data.title,
+    description: data.description,
+    images: [data.image || "/og.png"],
+  };
+}

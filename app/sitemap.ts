@@ -1,12 +1,11 @@
 import type { MetadataRoute } from "next";
 import { routing } from "@/i18n/routing";
+import { listArticleSitemapEntries } from "@/lib/articles";
+import { listPortfolioSitemapEntries } from "@/lib/portfolios";
 import { localizedUrl } from "@/lib/seo/site";
 
-const stableLastModified =
-  process.env.NEXT_PUBLIC_BUILD_TIME &&
-  !Number.isNaN(Date.parse(process.env.NEXT_PUBLIC_BUILD_TIME))
-    ? new Date(process.env.NEXT_PUBLIC_BUILD_TIME)
-    : new Date("2025-01-01T00:00:00.000Z");
+// Read the CMS on every request so a newly published article shows up at once.
+export const dynamic = "force-dynamic";
 
 const routes = [
   { path: "", changeFrequency: "weekly", priority: 1 },
@@ -17,23 +16,22 @@ const routes = [
   { path: "artikel", changeFrequency: "weekly", priority: 0.6 },
 ] as const;
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  return routes.flatMap((route) => {
-    // hreflang alternates: every locale variant of this same page.
-    const languages = Object.fromEntries(
-      routing.locales.map((locale) => [
-        locale,
-        localizedUrl(locale, route.path),
-      ]),
-    );
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const [articles, portfolios] = await Promise.all([
+    listArticleSitemapEntries(),
+    listPortfolioSitemapEntries(),
+  ]);
+  const url = (path: string) => localizedUrl(routing.defaultLocale, path);
 
-    return routing.locales.map((locale) => ({
-      url: localizedUrl(locale, route.path),
-      lastModified: stableLastModified,
-      changeFrequency:
-        route.changeFrequency as MetadataRoute.Sitemap[number]["changeFrequency"],
-      priority: route.priority,
-      alternates: { languages },
-    }));
-  });
+  return [
+    ...routes.map(({ path, ...rest }) => ({ url: url(path), ...rest })),
+    ...articles.map((a) => ({
+      url: url(`artikel/${a.slug}`),
+      lastModified: a.updatedAt ?? undefined,
+    })),
+    ...portfolios.map((p) => ({
+      url: url(`portofolio/${p.slug}`),
+      lastModified: p.updatedAt,
+    })),
+  ];
 }

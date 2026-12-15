@@ -44,10 +44,13 @@ export const AccordionContent = React.forwardRef<
   React.ElementRef<typeof AccordionPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Content>
 >(({ className, children, ...props }, ref) => (
+  // forceMount keeps closed panels in the server HTML so crawlers can read
+  // them; Radix then leaves hiding to us.
   <AccordionPrimitive.Content
     ref={ref}
+    forceMount
     className={cn(
-      "overflow-hidden text-base leading-8 text-ink-muted data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down",
+      "overflow-hidden text-base leading-8 text-ink-muted data-[state=closed]:hidden data-[state=open]:animate-accordion-down",
       className,
     )}
     {...props}

@@ -11,7 +11,7 @@ import { SectionHead } from "@/components/ui/SectionHead";
 import { Button } from "@/components/ui/Button";
 import { FrameReveal } from "@/components/animations/FrameReveal";
 import { FALLBACK_HERO_IMAGE, getHeroImageUrl } from "@/lib/api/pexels";
-import { buildAlternates, localizedUrl } from "@/lib/seo/site";
+import { buildAlternates, buildOpenGraph } from "@/lib/seo/site";
 
 export async function generateMetadata({
   params,
@@ -25,11 +25,10 @@ export async function generateMetadata({
     title: t("title"),
     description: t("description"),
     alternates: buildAlternates(locale, "tentang-kami"),
-    openGraph: {
+    openGraph: buildOpenGraph(locale, "tentang-kami", {
       title: t("title"),
       description: t("description"),
-      url: localizedUrl(locale, "tentang-kami"),
-    },
+    }),
   };
 }
 
