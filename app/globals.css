@@ -23,6 +23,46 @@
   --color-brand: #0d9488; /* matches pkp-teal-600 above */
   --color-gold: #d97706; /* matches pkp-earth-600 above */
 
+  /* Shade scales admin-kit's screens use; missing ones render as no colour at
+     all (invisible buttons). Same hues as the three base tokens above. */
+  --color-navy-50: var(--color-slate-50);
+  --color-navy-100: var(--color-slate-100);
+  --color-navy-200: var(--color-slate-200);
+  --color-navy-300: var(--color-slate-300);
+  --color-navy-400: var(--color-slate-400);
+  --color-navy-500: var(--color-slate-500);
+  --color-navy-600: var(--color-slate-600);
+  --color-navy-700: var(--color-slate-700);
+  --color-navy-800: var(--color-slate-800);
+  --color-navy-900: var(--color-slate-900);
+  --color-navy-950: var(--color-slate-950);
+  --color-brand-50: var(--color-teal-50);
+  --color-brand-100: var(--color-teal-100);
+  --color-brand-200: var(--color-teal-200);
+  --color-brand-300: var(--color-teal-300);
+  --color-brand-400: var(--color-teal-400);
+  --color-brand-500: var(--color-teal-500);
+  --color-brand-600: var(--color-teal-600);
+  --color-brand-700: var(--color-teal-700);
+  --color-gold-100: var(--color-amber-100);
+  --color-gold-200: var(--color-amber-200);
+  --color-gold-400: var(--color-amber-400);
+  --color-gold-700: var(--color-amber-700);
+
+  /* shadcn tokens used by admin-kit's Button, Input and dialogs */
+  --color-primary: #1a4d3a;
+  --color-primary-foreground: #ffffff;
+  --color-secondary: var(--color-slate-100);
+  --color-secondary-foreground: var(--color-slate-900);
+  --color-muted: var(--color-slate-100);
+  --color-muted-foreground: var(--color-slate-500);
+  --color-popover: #ffffff;
+  --color-popover-foreground: var(--color-slate-900);
+  --color-destructive: var(--color-red-600);
+  --color-border: var(--color-slate-200);
+  --color-input: var(--color-slate-300);
+  --color-ring: #1a4d3a;
+
   /* PKP color profile (matching existing site) */
   --color-pkp-green-900: #1a4d3a;
   --color-pkp-green-700: #047857;
