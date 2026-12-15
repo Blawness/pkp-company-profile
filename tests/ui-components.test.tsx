@@ -27,6 +27,8 @@ describe("UI Components", () => {
       );
 
       expect(screen.getByText("Trigger 1")).toBeInTheDocument();
+      // Closed panels must stay in the HTML, or search engines never see them.
+      expect(screen.getByText("Content 1")).toBeInTheDocument();
     });
   });
 

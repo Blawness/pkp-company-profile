@@ -3,6 +3,7 @@ import {
   buildOrganizationSchema,
   buildProfessionalServiceSchema,
 } from "@/lib/seo/schema";
+import { buildOpenGraph } from "@/lib/seo/site";
 
 const siteUrl = "https://example.com";
 const data = {
@@ -35,4 +36,13 @@ describe("SEO Schema Utilities", () => {
     expect(schema.telephone).toBe(data.phone);
     expect(schema.hasMap).toBe(data.mapsUrl);
   });
+});
+
+test("buildOpenGraph falls back to the default share image", () => {
+  const og = (image?: string | null) =>
+    buildOpenGraph("id", "layanan", { title: "Layanan", image });
+  expect(og().images).toEqual(["/og.png"]);
+  expect(og("").images).toEqual(["/og.png"]);
+  expect(og("https://x.test/a.jpg").images).toEqual(["https://x.test/a.jpg"]);
+  expect(og().url).toEndWith("/layanan");
 });

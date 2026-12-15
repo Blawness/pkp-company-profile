@@ -2,7 +2,7 @@ import React from "react";
 import { draftMode } from "next/headers";
 import { listPublishedArticles } from "@/lib/articles";
 import { ArticleCard } from "../../components/sections/ArticleCard";
-import { buildAlternates } from "@/lib/seo/site";
+import { buildAlternates, buildOpenGraph } from "@/lib/seo/site";
 import { HeroSection } from "@/components/sections/HeroSection";
 import { Section } from "@/components/ui/Section";
 
@@ -15,10 +15,13 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
+  const title = "Artikel";
+  const description =
+    "Artikel, wawasan, dan informasi terbaru seputar konsultasi pertanahan dari PT Presisi Konsulindo Prima.";
   return {
-    title: "Artikel",
-    description:
-      "Artikel, wawasan, dan informasi terbaru seputar konsultasi pertanahan dari PT Presisi Konsulindo Prima.",
+    title,
+    description,
+    openGraph: buildOpenGraph(locale, "artikel", { title, description }),
     alternates: buildAlternates(locale, "artikel"),
     robots: (await draftMode()).isEnabled ? { index: false } : undefined,
   };

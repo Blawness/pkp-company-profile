@@ -13,7 +13,7 @@ import { Section } from "@/components/ui/Section";
 import { SectionHead } from "@/components/ui/SectionHead";
 import { Button } from "@/components/ui/Button";
 import { FALLBACK_HERO_IMAGE, getHeroImageUrl } from "@/lib/api/pexels";
-import { buildAlternates, localizedUrl } from "@/lib/seo/site";
+import { buildAlternates, buildOpenGraph } from "@/lib/seo/site";
 
 export async function generateMetadata({
   params,
@@ -27,11 +27,10 @@ export async function generateMetadata({
     title: t("title"),
     description: t("description"),
     alternates: buildAlternates(locale, "layanan"),
-    openGraph: {
+    openGraph: buildOpenGraph(locale, "layanan", {
       title: t("title"),
       description: t("description"),
-      url: localizedUrl(locale, "layanan"),
-    },
+    }),
   };
 }
 
