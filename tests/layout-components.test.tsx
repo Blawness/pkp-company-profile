@@ -4,6 +4,7 @@ import { render, screen } from "./test-utils";
 import React from "react";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { company } from "@/lib/data/company";
 
 const mockReplace = mock(() => {});
 mock.module("@/i18n/routing", () => ({
@@ -46,6 +47,17 @@ describe("Layout Components", () => {
       expect(screen.getByText("Common.footer.menu")).toBeInTheDocument();
       expect(screen.getAllByText("Common.nav.contact").length).toBeGreaterThan(
         0,
+      );
+    });
+
+    test("phone and email are tappable links", () => {
+      const { container } = render(<Footer />);
+      const href = (scheme: string) =>
+        container.querySelector(`a[href^="${scheme}"]`)?.getAttribute("href");
+      expect(href("mailto:")).toBe(`mailto:${company.contact.email}`);
+      // The dialled number must match the one printed on the page.
+      expect(href("tel:")).toBe(
+        `tel:+62${company.contact.phone.replace(/\D/g, "").slice(1)}`,
       );
     });
 

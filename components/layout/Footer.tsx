@@ -52,8 +52,18 @@ export function Footer() {
               {tFooter("contact")}
             </div>
             <div className="mt-6 grid gap-3 text-sm text-white/70">
-              <div>{company.contact.email}</div>
-              <div>{company.contact.phone}</div>
+              <a
+                className="w-fit py-1 transition hover:text-white"
+                href={`mailto:${company.contact.email}`}
+              >
+                {company.contact.email}
+              </a>
+              <a
+                className="w-fit py-1 transition hover:text-white"
+                href={company.contact.phoneHref}
+              >
+                {company.contact.phone}
+              </a>
               <div className="leading-7">{company.contact.address}</div>
               <a
                 className="w-fit border-b border-white/40 pb-1 text-white transition hover:border-white"
