@@ -58,13 +58,27 @@ export default function KontakPage() {
                 <dt className="text-xs uppercase tracking-[0.14em] text-white/50">
                   {t("info.email")}
                 </dt>
-                <dd className="mt-2 text-white/85">{company.contact.email}</dd>
+                <dd className="mt-2 text-white/85">
+                  <a
+                    className="inline-block py-1 underline decoration-white/40 underline-offset-4 transition hover:decoration-white"
+                    href={`mailto:${company.contact.email}`}
+                  >
+                    {company.contact.email}
+                  </a>
+                </dd>
               </div>
               <div>
                 <dt className="text-xs uppercase tracking-[0.14em] text-white/50">
                   {t("info.phone")}
                 </dt>
-                <dd className="mt-2 text-white/85">{company.contact.phone}</dd>
+                <dd className="mt-2 text-white/85">
+                  <a
+                    className="inline-block py-1 underline decoration-white/40 underline-offset-4 transition hover:decoration-white"
+                    href={company.contact.phoneHref}
+                  >
+                    {company.contact.phone}
+                  </a>
+                </dd>
               </div>
               <div>
                 <dt className="text-xs uppercase tracking-[0.14em] text-white/50">
