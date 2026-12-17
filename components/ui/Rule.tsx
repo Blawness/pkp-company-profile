@@ -1,13 +1,14 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import type { CSSProperties } from "react";
 import { cn } from "@/lib/cn";
-
-const ease = [0.22, 1, 0.36, 1] as const;
+import { useReveal } from "@/components/animations/useReveal";
 
 /**
  * Hairline separator. On scroll it draws itself from the left rather than
  * simply appearing, which is what makes a section feel deliberate.
+ * Inside `Section tone="forest"` it switches to the light colours by itself;
+ * `tone="light"` forces them over a photo.
  */
 export function Rule({
   tone = "ink",
@@ -18,28 +19,31 @@ export function Rule({
   accent?: boolean;
   className?: string;
 }) {
-  const reduceMotion = useReducedMotion();
-  const line = tone === "light" ? "bg-white/20" : "bg-hairline";
+  const ref = useReveal<HTMLDivElement>();
 
   return (
     <div
+      ref={ref}
       aria-hidden="true"
       className={cn("relative h-px w-full border-hairline", className)}
     >
-      <motion.span
-        className={cn("absolute inset-0 block origin-left", line)}
-        initial={reduceMotion ? false : { scaleX: 0 }}
-        whileInView={{ scaleX: 1 }}
-        viewport={{ once: true, margin: "-60px" }}
-        transition={{ duration: 0.7, ease }}
+      <span
+        className={cn(
+          "mv-line absolute inset-0 block origin-left",
+          tone === "light"
+            ? "bg-white/20"
+            : "bg-hairline [[data-tone=forest]_&]:bg-white/20",
+        )}
       />
       {accent && (
-        <motion.span
-          className="absolute inset-y-0 left-0 block w-16 origin-left bg-brass"
-          initial={reduceMotion ? false : { scaleX: 0 }}
-          whileInView={{ scaleX: 1 }}
-          viewport={{ once: true, margin: "-60px" }}
-          transition={{ duration: 0.5, delay: 0.18, ease }}
+        <span
+          className={cn(
+            "mv-line absolute inset-y-0 left-0 block w-16 origin-left",
+            tone === "light"
+              ? "bg-marker"
+              : "bg-brass [[data-tone=forest]_&]:bg-marker",
+          )}
+          style={{ "--delay": "180ms" } as CSSProperties}
         />
       )}
     </div>

@@ -1,18 +1,20 @@
+import type { CSSProperties } from "react";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
-import Image from "next/image";
-import { services, type MainService } from "@/lib/data/services";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/Accordion";
-import { HeroSection } from "@/components/sections/HeroSection";
-import { Section } from "@/components/ui/Section";
-import { SectionHead } from "@/components/ui/SectionHead";
+import { FrameReveal } from "@/components/animations/FrameReveal";
+import { MaskedText } from "@/components/animations/MaskedText";
+import { Reveal } from "@/components/animations/Reveal";
+import { LayerPlate } from "@/components/services/LayerPlate";
+import { LayerStack } from "@/components/services/layers";
+import { ProcessTrack } from "@/components/services/ProcessTrack";
+import { ServiceDetail } from "@/components/services/ServiceDetail";
+import { ServiceNav } from "@/components/services/ServiceNav";
+import { ContourField } from "@/components/survey/ContourField";
+import { FieldPhoto } from "@/components/survey/FieldPhoto";
 import { Button } from "@/components/ui/Button";
-import { FALLBACK_HERO_IMAGE, getHeroImageUrl } from "@/lib/api/pexels";
+import { Section } from "@/components/ui/Section";
+import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
+import { services } from "@/lib/data/services";
 import { buildAlternates, buildOpenGraph } from "@/lib/seo/site";
 
 export async function generateMetadata({
@@ -36,157 +38,152 @@ export async function generateMetadata({
 
 export default function LayananPage() {
   const t = useTranslations("Services");
+  const tList = useTranslations("Services.list");
 
   return (
     <main>
-      <LayananHero />
+      <Hero />
 
-      <Section tone="canvas">
-        <SectionHead
-          eyebrow={t("title")}
-          title={t("hero.title")}
-          lead={t("pageDescription")}
+      {/* Pembungkus ini melepas navigasi lengket setelah layanan terakhir. */}
+      <div>
+        <ServiceNav
+          label={t("nav.label")}
+          items={services.map(({ id }) => ({
+            id,
+            title: tList(`${id}.title`),
+            short: tList(`${id}.short`),
+          }))}
         />
+
+        <ServiceDetail
+          id="konsultasi-hukum-pertanahan"
+          media={
+            <LayerPlate
+              layer="law"
+              caption={tList("konsultasi-hukum-pertanahan.figure.caption")}
+              labels={[
+                {
+                  text: tList("konsultasi-hukum-pertanahan.figure.zoneA"),
+                  x: 70,
+                  y: 60,
+                },
+                {
+                  text: tList("konsultasi-hukum-pertanahan.figure.zoneB"),
+                  x: 570,
+                  y: 440,
+                },
+              ]}
+            />
+          }
+        />
+
+        <ServiceDetail
+          id="pengurusan-sertifikat-tanah"
+          media={
+            <LayerPlate
+              layer="title"
+              caption={tList("pengurusan-sertifikat-tanah.figure.caption")}
+              labels={[
+                {
+                  text: tList("pengurusan-sertifikat-tanah.figure.parcel"),
+                  x: 336,
+                  y: 242,
+                  onMarker: true,
+                },
+              ]}
+            />
+          }
+        >
+          <ProcessTrack
+            title={tList("pengurusan-sertifikat-tanah.process.title")}
+            steps={tList.raw("pengurusan-sertifikat-tanah.process.steps")}
+          />
+        </ServiceDetail>
+
+        <ServiceDetail
+          id="pengukuran-lahan"
+          media={
+            <figure>
+              <FrameReveal className="aspect-[4/5] lg:aspect-square">
+                <FieldPhoto
+                  name="menegakkan-tongkat-di-batas-lahan"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 640px"
+                />
+              </FrameReveal>
+              <figcaption className="mt-3 text-sm leading-6 text-ink-muted">
+                {tList("pengukuran-lahan.figure.main")}
+              </figcaption>
+            </figure>
+          }
+        />
+      </div>
+
+      <Section tone="forest" className="relative isolate">
+        <ContourField tone="forest" className="bg-white/8" />
+        <MaskedText
+          text={t("closing.title")}
+          className="font-display text-h2 max-w-[22ch] text-balance"
+        />
+        <Reveal delay={0.1}>
+          <p className="mt-5 max-w-[52ch] leading-8 text-white/80">
+            {t("closing.lead")}
+          </p>
+          <div className="mt-9 flex flex-wrap items-center gap-x-8 gap-y-5">
+            <WhatsAppButton variant="light" />
+            <Button href="/kontak" variant="link" tone="light">
+              {t("closing.contact")}
+            </Button>
+          </div>
+        </Reveal>
       </Section>
-
-      {services.map((service, i) => (
-        <ServiceSection key={service.id} service={service} index={i + 1} />
-      ))}
-
-      <Cta />
     </main>
   );
 }
 
-function Cta() {
-  const tCompany = useTranslations("Company");
-  const tButtons = useTranslations("Common.buttons");
+function Hero() {
+  const t = useTranslations("Services");
 
   return (
-    <Section tone="forest">
-      <div className="grid gap-10 md:grid-cols-12 md:items-end">
-        <div className="md:col-span-8">
-          <div className="font-display text-h2 text-balance">
-            {tCompany("tagline")}
+    <section
+      data-tone="forest"
+      className="relative isolate overflow-hidden bg-forest-950 text-white"
+    >
+      <ContourField tone="forest" className="bg-white/8" />
+      <div className="mx-auto grid max-w-[1200px] items-center gap-12 px-6 pb-16 pt-28 md:px-10 lg:grid-cols-12 lg:gap-10 lg:pb-20 lg:pt-32">
+        <div className="lg:col-span-6">
+          <p className="eyebrow enter">{t("title")}</p>
+          {/* Lebar ini memberi jumlah baris yang sama untuk font cadangan dan
+              font asli, jadi isi di bawahnya tidak bergeser saat font tiba. */}
+          <MaskedText
+            as="h1"
+            trigger="mount"
+            text={t("hero.title")}
+            className="font-display text-display mt-5 max-w-[18ch] text-balance lg:max-w-[13ch]"
+          />
+          <p
+            className="enter mt-6 max-w-[50ch] text-pretty leading-8 text-white/80"
+            style={{ "--delay": "200ms" } as CSSProperties}
+          >
+            {t("hero.subtitle")}
+          </p>
+          <div
+            className="enter mt-9"
+            style={{ "--delay": "300ms" } as CSSProperties}
+          >
+            <WhatsAppButton variant="light" />
           </div>
         </div>
-        <div className="md:col-span-4 md:justify-self-end">
-          <Button href="/kontak" variant="solid" tone="light">
-            {tButtons("consultation")}
-          </Button>
-        </div>
-      </div>
-    </Section>
-  );
-}
-
-async function ServiceSection({
-  service,
-  index,
-}: {
-  service: MainService;
-  index: number;
-}) {
-  const imageUrl = await getHeroImageUrl(service.imageQuery);
-  const t = await getTranslations(`Services.list.${service.id}`);
-
-  const sectionsRaw = t.raw("sections") as Record<
-    string,
-    { title: string; items: (string | { question: string; answer: string })[] }
-  >;
-  const sectionKeys = Object.keys(sectionsRaw);
-
-  return (
-    <Section
-      id={service.id}
-      tone={index % 2 === 1 ? "paper" : "canvas"}
-      className="scroll-mt-24"
-    >
-      <div className="grid gap-14 md:grid-cols-12">
-        <div className="md:col-span-5">
-          <SectionHead
-            eyebrow={String(index).padStart(2, "0")}
-            title={t("title")}
-            lead={t("description")}
+        <div className="mx-auto w-full max-w-[30rem] lg:col-span-6 lg:max-w-[36rem]">
+          <LayerStack
+            labels={{
+              law: t("hero.layers.law"),
+              title: t("hero.layers.title"),
+              survey: t("hero.layers.survey"),
+            }}
           />
-          {imageUrl && (
-            <div className="relative mt-10 aspect-[3/2] w-full overflow-hidden">
-              <Image
-                src={imageUrl}
-                alt={t("title")}
-                fill
-                sizes="(max-width: 768px) 100vw, 40vw"
-                className="object-cover"
-              />
-            </div>
-          )}
-        </div>
-
-        <div className="md:col-span-7">
-          <Accordion
-            type="multiple"
-            className="w-full border-t border-hairline"
-          >
-            {sectionKeys.map((key) => {
-              const sec = sectionsRaw[key];
-              return (
-                <AccordionItem key={key} value={key}>
-                  <AccordionTrigger>{sec.title}</AccordionTrigger>
-                  <AccordionContent>
-                    <ul className="grid gap-6">
-                      {sec.items.map((it, idx) => {
-                        if (typeof it === "string") {
-                          return (
-                            <li key={idx} className="flex gap-4">
-                              <span
-                                aria-hidden
-                                className="mt-4 h-px w-6 shrink-0 bg-brass"
-                              />
-                              <span>{it}</span>
-                            </li>
-                          );
-                        }
-                        return (
-                          <li
-                            key={idx}
-                            className="border-t border-hairline pt-6 first:border-0 first:pt-0"
-                          >
-                            <div className="text-base font-semibold text-ink">
-                              {it.question}
-                            </div>
-                            <div className="mt-2 text-ink-muted">
-                              {it.answer}
-                            </div>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </AccordionContent>
-                </AccordionItem>
-              );
-            })}
-          </Accordion>
         </div>
       </div>
-    </Section>
-  );
-}
-
-async function LayananHero() {
-  const imageUrl =
-    (await getHeroImageUrl("documents contract signature")) ??
-    FALLBACK_HERO_IMAGE;
-  const t = await getTranslations("Services.hero");
-  const tButtons = await getTranslations("Common.buttons");
-
-  return (
-    <HeroSection
-      size="sm"
-      imageUrl={imageUrl}
-      title={t("title")}
-      subtitle={t("subtitle")}
-      ctaHref="/kontak"
-      ctaLabel={tButtons("consultation")}
-    />
+    </section>
   );
 }

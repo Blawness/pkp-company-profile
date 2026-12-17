@@ -27,7 +27,7 @@ export const NavigationMenuLink = React.forwardRef<
   <NavigationMenuPrimitive.Link
     ref={ref}
     className={cn(
-      "text-sm font-medium text-white/90 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40 rounded-md px-2 py-1 transition-colors",
+      "text-sm font-medium text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-marker rounded-sm px-2 py-1 transition-colors",
       className,
     )}
     {...props}

@@ -3,7 +3,7 @@
  * public site.
  *
  * Status semantics (mirrors admin-kit's built-in `articles.status`):
- *   - "draft"    : visible only via /api/draft preview
+ *   - "draft"    : visible only via the /api/draft?slug=… preview
  *   - "published": visible to the public
  *
  * `publishedAt` is a timestamp; we use it to ORDER BY most-recent.
@@ -21,6 +21,7 @@ export type ArticlePreview = {
   coverImageUrl: string | null;
   publishedAt: Date | null;
   categoryName: string | null;
+  categorySlug: string | null;
   authorName: string | null;
 };
 
@@ -31,19 +32,27 @@ export type ArticleDetail = ArticlePreview & {
   ogImage: string | null;
 };
 
-/** List published articles, newest first. */
+const previewColumns = {
+  id: articles.id,
+  title: articles.title,
+  slug: articles.slug,
+  excerpt: articles.excerpt,
+  coverImageUrl: articles.coverImageUrl,
+  publishedAt: articles.publishedAt,
+  categoryName: categories.name,
+  categorySlug: categories.slug,
+  authorName: users.name,
+};
+
+/**
+ * List published articles, newest first.
+ *
+ * shortcut: no paging, the index filters the whole list in the browser; add
+ * paging once there are more than ~60 published articles.
+ */
 export async function listPublishedArticles(): Promise<ArticlePreview[]> {
-  const rows = await db
-    .select({
-      id: articles.id,
-      title: articles.title,
-      slug: articles.slug,
-      excerpt: articles.excerpt,
-      coverImageUrl: articles.coverImageUrl,
-      publishedAt: articles.publishedAt,
-      categoryName: categories.name,
-      authorName: users.name,
-    })
+  return db
+    .select(previewColumns)
     .from(articles)
     .leftJoin(categories, eq(articles.categoryId, categories.id))
     .leftJoin(users, eq(articles.authorId, users.id))
@@ -51,34 +60,6 @@ export async function listPublishedArticles(): Promise<ArticlePreview[]> {
       and(eq(articles.status, "published"), isNotNull(articles.publishedAt)),
     )
     .orderBy(desc(articles.publishedAt));
-  return rows;
-}
-
-/** Single published article by slug, or null. */
-export async function getPublishedArticleBySlug(
-  slug: string,
-): Promise<ArticleDetail | null> {
-  const rows = await db
-    .select({
-      id: articles.id,
-      title: articles.title,
-      slug: articles.slug,
-      excerpt: articles.excerpt,
-      coverImageUrl: articles.coverImageUrl,
-      publishedAt: articles.publishedAt,
-      content: articles.content,
-      metaTitle: articles.metaTitle,
-      metaDescription: articles.metaDescription,
-      ogImage: articles.ogImage,
-      categoryName: categories.name,
-      authorName: users.name,
-    })
-    .from(articles)
-    .leftJoin(categories, eq(articles.categoryId, categories.id))
-    .leftJoin(users, eq(articles.authorId, users.id))
-    .where(and(eq(articles.slug, slug), eq(articles.status, "published")))
-    .limit(1);
-  return rows[0] ?? null;
 }
 
 /**
@@ -93,29 +74,22 @@ export async function getArticleBySlugForRender(
   slug: string,
   preview: boolean,
 ): Promise<ArticleDetail | null> {
-  const statusFilter = preview ? undefined : eq(articles.status, "published");
   const rows = await db
     .select({
-      id: articles.id,
-      title: articles.title,
-      slug: articles.slug,
-      excerpt: articles.excerpt,
-      coverImageUrl: articles.coverImageUrl,
-      publishedAt: articles.publishedAt,
+      ...previewColumns,
       content: articles.content,
       metaTitle: articles.metaTitle,
       metaDescription: articles.metaDescription,
       ogImage: articles.ogImage,
-      categoryName: categories.name,
-      authorName: users.name,
     })
     .from(articles)
     .leftJoin(categories, eq(articles.categoryId, categories.id))
     .leftJoin(users, eq(articles.authorId, users.id))
     .where(
-      statusFilter
-        ? and(eq(articles.slug, slug), statusFilter)
-        : eq(articles.slug, slug),
+      and(
+        eq(articles.slug, slug),
+        preview ? undefined : eq(articles.status, "published"),
+      ),
     )
     .limit(1);
   return rows[0] ?? null;

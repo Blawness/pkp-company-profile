@@ -2,23 +2,51 @@
 
 import * as React from "react";
 import Image from "next/image";
-import { usePathname } from "@/i18n/routing";
-import { Link } from "@/i18n/routing";
 import { Menu, X } from "lucide-react";
 import * as Dialog from "@radix-ui/react-dialog";
+import { useTranslations } from "next-intl";
+import { Link, usePathname } from "@/i18n/routing";
 import { cn } from "@/lib/cn";
+import { company } from "@/lib/data/company";
+import { whatsappUrl } from "@/lib/data/contact";
+import { ContourField } from "@/components/survey/ContourField";
+import { WhatsAppButton, WhatsAppIcon } from "@/components/ui/WhatsAppButton";
 import {
   NavigationMenu,
   NavigationMenuItem,
   NavigationMenuLink,
   NavigationMenuList,
 } from "@/components/ui/NavigationMenu";
-import { useTranslations } from "next-intl";
+
+const iconButton =
+  "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full outline-none transition-colors focus-visible:ring-2 focus-visible:ring-marker";
+
+function Wordmark() {
+  return (
+    <span className="flex items-center gap-3">
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white p-1.5">
+        <Image
+          src="/logo-header.png"
+          alt=""
+          width={40}
+          height={40}
+          loading="eager"
+          className="h-full w-auto object-contain"
+        />
+      </span>
+      {/* Dua baris: satu baris penuh tidak pernah muat di layar 390 px. */}
+      <span className="whitespace-nowrap text-xs font-semibold uppercase leading-[1.35] tracking-[0.08em] text-white sm:text-[13px] sm:tracking-[0.1em]">
+        PT Presisi
+        <br />
+        Konsulindo Prima
+      </span>
+    </span>
+  );
+}
 
 export function Header() {
   const pathname = usePathname();
   const t = useTranslations("Common.nav");
-  const tCompany = useTranslations("Company");
 
   // Transparent while it sits over the hero, solid once the page moves —
   // so the masthead reads as part of the hero, not a bar bolted on top.
@@ -33,71 +61,60 @@ export function Header() {
 
   const navItems = [
     { href: "/", label: t("home") },
-    { href: "/tentang-kami", label: t("about") },
     { href: "/layanan", label: t("services") },
     { href: "/portofolio", label: t("portfolio") },
     { href: "/artikel", label: t("articles") },
+    { href: "/tentang-kami", label: t("about") },
     { href: "/kontak", label: t("contact") },
   ] as const;
 
+  // Halaman detail (/artikel/…) tetap menandai menu induknya.
+  const currentFor = (href: string) => {
+    if (pathname === href) return "page" as const;
+    if (href !== "/" && pathname.startsWith(`${href}/`)) return "true" as const;
+    return undefined;
+  };
+
   return (
     <header
+      data-tone="forest"
       className={cn(
         // Only colours animate. Animating height would relayout the whole
         // page on every scroll frame — the jank is not worth the shrink.
-        "fixed inset-x-0 top-0 z-50 transition-colors duration-300 ease-out",
+        "fixed inset-x-0 top-0 z-50 border-b transition-colors duration-300 ease-out noscript:bg-forest-950",
         scrolled
-          ? "border-b border-white/10 bg-forest-950/95 backdrop-blur"
-          : "border-b border-transparent bg-transparent",
+          ? "border-white/10 bg-forest-950"
+          : "border-transparent bg-transparent",
       )}
     >
-      <div
-        className={cn(
-          // The gap is load-bearing: without it the truncated company name butts
-          // straight against the first nav item with zero space between them.
-          "mx-auto flex h-20 max-w-[1200px] items-center justify-between gap-4 px-6 md:px-10 lg:gap-6",
-        )}
-      >
-        {/* `min-w-0` lets the name actually truncate. Without it this flex item
-            refuses to shrink below its text width and shoves the language
-            switcher and the menu button clean off a phone screen. */}
-        <Link href="/" className="flex min-w-0 items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white p-1.5">
-            <Image
-              src="/logo-square.png"
-              alt="PT Presisi Konsulindo Prima"
-              width={40}
-              height={40}
-              priority
-              className="h-full w-auto object-contain"
-            />
-          </div>
-          <div className="leading-tight min-w-0">
-            <div className="truncate text-[13px] font-semibold uppercase tracking-[0.14em] text-white sm:text-sm">
-              PT PRESISI KONSULINDO PRIMA
-            </div>
-            <div className="hidden truncate text-[11px] text-white/70 md:block">
-              {tCompany("tagline")}
-            </div>
-          </div>
+      <div className="mx-auto flex h-20 max-w-[1200px] items-center justify-between gap-4 px-5 sm:px-6 md:px-10">
+        <Link
+          href="/"
+          aria-label={`${company.name}, ${t("home")}`}
+          className="rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-marker"
+        >
+          <Wordmark />
         </Link>
 
-        <div className="hidden shrink-0 items-center gap-4 lg:flex xl:gap-6">
-          <NavigationMenu>
-            <NavigationMenuList className="gap-3 xl:gap-5">
+        <div className="hidden items-center gap-5 lg:flex xl:gap-8">
+          <NavigationMenu aria-label={t("menu")}>
+            <NavigationMenuList className="gap-1 xl:gap-3">
               {navItems.map((item) => {
-                const active = pathname === item.href;
+                const current = currentFor(item.href);
 
                 return (
                   <NavigationMenuItem key={item.href}>
-                    <NavigationMenuLink asChild>
+                    <NavigationMenuLink asChild active={Boolean(current)}>
                       <Link
                         href={item.href}
+                        aria-current={current}
                         className={cn(
-                          // Tighter between lg and xl so six uppercase items
-                          // plus the full company name fit one row.
-                          "whitespace-nowrap text-[12px] font-medium uppercase tracking-[0.08em] text-white/70 transition hover:text-white xl:text-[13px] xl:tracking-[0.12em]",
-                          active && "text-white",
+                          "relative block whitespace-nowrap py-3",
+                          // Garis batas yang tergambar dari kiri.
+                          "after:absolute after:inset-x-2 after:bottom-1.5 after:h-0.5 after:origin-left after:bg-marker after:transition-transform after:duration-300",
+                          current
+                            ? "after:scale-x-100"
+                            : "after:scale-x-0 hover:after:scale-x-100",
                         )}
                       >
                         {item.label}
@@ -108,57 +125,110 @@ export function Header() {
               })}
             </NavigationMenuList>
           </NavigationMenu>
+          <WhatsAppButton variant="light" size="sm">
+            WhatsApp
+          </WhatsAppButton>
         </div>
 
-        <div className="flex shrink-0 items-center gap-3 lg:hidden">
+        <div className="flex shrink-0 items-center gap-2 lg:hidden">
+          <a
+            href={whatsappUrl()}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Chat WhatsApp"
+            className={cn(
+              iconButton,
+              "bg-marker text-forest-950 hover:bg-white max-[339px]:hidden",
+            )}
+          >
+            <WhatsAppIcon className="h-5 w-5" />
+          </a>
           <Dialog.Root>
             <Dialog.Trigger asChild>
               <button
                 type="button"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white/90 backdrop-blur transition hover:bg-white/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+                className={cn(
+                  iconButton,
+                  // Tanpa JavaScript panelnya tidak bisa dibuka; menu ada di footer.
+                  "border border-white/40 text-white hover:border-white noscript:hidden",
+                )}
                 aria-label={t("openMenu")}
               >
-                <Menu className="h-4 w-4" />
+                <Menu className="h-5 w-5" />
               </button>
             </Dialog.Trigger>
             <Dialog.Portal>
               {/* Above the masthead's own z-50, or the header paints straight
                   through the panel and the menu opens underneath it. */}
-              <Dialog.Overlay className="fixed inset-0 z-[60] bg-black/50" />
-              <Dialog.Content className="fixed right-0 top-0 z-[60] h-full w-[85%] max-w-sm border-l border-hairline bg-canvas p-8 outline-none">
-                <div className="flex items-center justify-between">
-                  <Dialog.Title className="text-xs font-semibold uppercase tracking-[0.18em] text-brass">
-                    {t("menu")}
-                  </Dialog.Title>
+              <Dialog.Overlay className="sheet-overlay fixed inset-0 z-[60] bg-forest-950/70" />
+              <Dialog.Content
+                data-tone="forest"
+                className="sheet-panel fixed inset-y-0 right-0 z-[60] isolate flex w-full flex-col overflow-y-auto overscroll-contain bg-forest-950 text-white outline-none sm:max-w-md sm:border-l sm:border-white/15"
+              >
+                <ContourField tone="forest" className="bg-white/8" />
+                <div className="flex h-20 shrink-0 items-center justify-between gap-4 px-5 sm:px-6">
+                  <Wordmark />
+                  <Dialog.Title className="sr-only">{t("menu")}</Dialog.Title>
                   <Dialog.Close
-                    className="-mr-2 inline-flex h-9 w-9 items-center justify-center rounded-full text-ink-muted transition hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-forest-700/40"
+                    className={cn(
+                      iconButton,
+                      "border border-white/40 text-white hover:border-white",
+                    )}
                     aria-label={t("closeMenu")}
                   >
-                    <X className="h-4 w-4" />
+                    <X className="h-5 w-5" />
                   </Dialog.Close>
                 </div>
                 <Dialog.Description className="sr-only">
                   {t("mobileMenuDescription")}
                 </Dialog.Description>
-                <nav className="mt-8 flex flex-col">
-                  {navItems.map((item) => {
-                    const active = pathname === item.href;
 
-                    return (
-                      <Dialog.Close asChild key={item.href}>
-                        <Link
-                          href={item.href}
-                          className={cn(
-                            "font-display border-b border-hairline py-4 text-2xl",
-                            active ? "text-forest-700" : "text-ink",
-                          )}
+                <nav aria-label={t("menu")} className="px-5 pt-4 sm:px-6">
+                  <ul className="border-t border-white/15">
+                    {navItems.map((item) => {
+                      const current = currentFor(item.href);
+
+                      return (
+                        <li
+                          key={item.href}
+                          className="border-b border-white/15"
                         >
-                          {item.label}
-                        </Link>
-                      </Dialog.Close>
-                    );
-                  })}
+                          <Dialog.Close asChild>
+                            <Link
+                              href={item.href}
+                              aria-current={current}
+                              className={cn(
+                                "font-display flex min-h-14 items-center justify-between text-2xl outline-none transition-colors focus-visible:text-marker",
+                                current ? "text-marker" : "hover:text-marker",
+                              )}
+                            >
+                              {item.label}
+                              {current && (
+                                // Simbol titik ukur
+                                <span
+                                  aria-hidden
+                                  className="flex h-4 w-4 items-center justify-center rounded-full border-2 border-marker"
+                                >
+                                  <span className="h-1 w-1 rounded-full bg-marker" />
+                                </span>
+                              )}
+                            </Link>
+                          </Dialog.Close>
+                        </li>
+                      );
+                    })}
+                  </ul>
                 </nav>
+
+                <div className="mt-auto px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-8 sm:px-6">
+                  <WhatsAppButton variant="light" className="w-full" />
+                  <a
+                    href={company.contact.phoneHref}
+                    className="mt-3 flex min-h-11 items-center justify-center text-sm text-white/80 transition-colors hover:text-white"
+                  >
+                    Telepon {company.contact.phone}
+                  </a>
+                </div>
               </Dialog.Content>
             </Dialog.Portal>
           </Dialog.Root>

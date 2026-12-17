@@ -5,13 +5,14 @@ import React from "react";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { company } from "@/lib/data/company";
+import { instagramUrl, whatsappUrl } from "@/lib/data/contact";
 
 const mockReplace = mock(() => {});
 mock.module("@/i18n/routing", () => ({
   useRouter: () => ({
     replace: mockReplace,
   }),
-  usePathname: () => "/test",
+  usePathname: () => "/artikel/contoh",
   Link: ({ children, href, ...props }: any) => (
     <a href={href} {...props}>
       {children}
@@ -41,6 +42,13 @@ describe("Layout Components", () => {
     });
   });
 
+  test("Header marks the parent menu on a detail page and links WhatsApp", () => {
+    const { container } = render(<Header />);
+    const current = [...container.querySelectorAll("a[aria-current]")];
+    expect(current.map((a) => a.getAttribute("href"))).toEqual(["/artikel"]);
+    expect(container.querySelector(`a[href="${whatsappUrl()}"]`)).toBeTruthy();
+  });
+
   describe("Footer", () => {
     test("renders contact details and menu links", () => {
       render(<Footer />);
@@ -59,6 +67,13 @@ describe("Layout Components", () => {
       expect(href("tel:")).toBe(
         `tel:+62${company.contact.phone.replace(/\D/g, "").slice(1)}`,
       );
+    });
+
+    test("links WhatsApp and Instagram", () => {
+      const { container } = render(<Footer />);
+      for (const url of [whatsappUrl(), instagramUrl]) {
+        expect(container.querySelector(`a[href="${url}"]`)).toBeTruthy();
+      }
     });
 
     test("hides legal credentials while they are unconfirmed", () => {

@@ -4,7 +4,7 @@ export type OrgNode = {
   children?: OrgNode[];
 };
 
-// Organization structure for non-localized pages
+/** Sumber: docs/company-knowledge.md, bagian Struktur Organisasi. */
 export const organization: OrgNode = {
   title: "Direktur Utama",
   children: [
@@ -18,13 +18,17 @@ export const organization: OrgNode = {
     {
       title: "Divisi Sertifikasi & Perizinan",
       children: [
-        { title: "Pengurusan Sertifikat" },
+        { title: "Pengurusan Sertipikat" },
         { title: "Perizinan KKPR/LSD" },
       ],
     },
     {
       title: "Divisi Pengukuran & Survei",
       children: [{ title: "Surveyor" }, { title: "Teknisi Pengukuran" }],
+    },
+    {
+      title: "Divisi Layanan Klien",
+      children: [{ title: "Customer Support" }, { title: "Quality Assurance" }],
     },
   ],
 };

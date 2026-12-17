@@ -1,23 +1,23 @@
 "use client";
 
-import * as React from "react";
+import { useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
 
-export function PageTransition({ children }: { children: React.ReactNode }) {
+/**
+ * Pudar singkat saat berpindah halaman. Muatan pertama tidak dianimasikan:
+ * isinya harus terlihat dari HTML server tanpa menunggu hidrasi. Hanya opacity,
+ * karena transform di pembungkus ini mematahkan elemen fixed di dalamnya.
+ */
+export function PageTransition({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const [landing] = useState(pathname);
 
   return (
-    <AnimatePresence mode="wait">
-      <motion.div
-        key={pathname}
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -8 }}
-        transition={{ duration: 0.2 }}
-      >
-        {children}
-      </motion.div>
-    </AnimatePresence>
+    <div
+      key={pathname}
+      className={pathname === landing ? undefined : "page-enter"}
+    >
+      {children}
+    </div>
   );
 }

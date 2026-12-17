@@ -1,183 +1,278 @@
-"use client";
-
-import { useRef } from "react";
-import {
-  motion,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-} from "framer-motion";
-import Image from "next/image";
-import { Button } from "@/components/ui/Button";
-import { StatBlock, hasStats } from "@/components/ui/StatBlock";
+import type { CSSProperties } from "react";
+import { getImageProps } from "next/image";
 import { MaskedText } from "@/components/animations/MaskedText";
+import { ParcelDraw, type ParcelPoint } from "@/components/survey/ParcelDraw";
+import { Button } from "@/components/ui/Button";
+import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
+import { photos } from "@/lib/data/photos";
 
-const ease = [0.22, 1, 0.36, 1] as const;
+const portrait = photos["tim-ukur-menghadap-lahan"];
+const landscape = photos["gnss-di-atas-premark-lebar"];
 
-export function HomeHeroSection({
-  imageUrl,
-  title,
-  subtitle,
-  primaryHref,
-  primaryLabel,
-  secondaryHref,
-  secondaryLabel,
-  priority = false,
-}: {
-  imageUrl: string;
-  title: string;
-  subtitle: string;
-  primaryHref: string;
-  primaryLabel: string;
-  secondaryHref: string;
-  secondaryLabel: string;
-  priority?: boolean;
-}) {
-  const reduceMotion = useReducedMotion();
-  const ref = useRef<HTMLElement>(null);
+/**
+ * Sudut bidang dalam piksel foto aslinya. Lebar ParcelDraw di bawah dibuat
+ * 640 piksel foto, sehingga satu satuan kanvasnya sama dengan satu piksel foto.
+ */
+const portraitParcel: readonly ParcelPoint[] = [
+  [330, 800],
+  [128, 668],
+  [345, 642],
+  [618, 640],
+  [624, 735],
+];
+const landscapeParcel: readonly ParcelPoint[] = [
+  [826, 770],
+  [742, 516],
+  [905, 466],
+  [1185, 478],
+  [1218, 660],
+];
 
-  // Background drifts slower than the page, so the hero feels like a fixed
-  // plate the content slides over rather than a picture that scrolls away.
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start start", "end start"],
-  });
-  // Parallax on transforms only. Fading the whole content subtree meant
-  // repainting the largest layer on the page on every scroll frame.
-  const bgY = useTransform(scrollYProgress, [0, 1], ["0%", "12%"]);
-  const contentY = useTransform(scrollYProgress, [0, 1], ["0%", "-6%"]);
+/** Siluet juru ukur: garis bidang lewat di belakangnya, bukan di atasnya. */
+const portraitPeople: ParcelPoint[][] = [
+  [
+    [205, 600],
+    [235, 588],
+    [268, 600],
+    [272, 640],
+    [258, 690],
+    [275, 715],
+    [305, 700],
+    [312, 712],
+    [290, 740],
+    [275, 790],
+    [262, 820],
+    [262, 890],
+    [248, 960],
+    [225, 1010],
+    [258, 1078],
+    [255, 1095],
+    [180, 1105],
+    [165, 1000],
+    [165, 850],
+    [125, 830],
+    [112, 770],
+    [130, 700],
+    [170, 665],
+    [210, 645],
+  ],
+  [
+    [443, 475],
+    [468, 468],
+    [492, 475],
+    [490, 493],
+    [473, 497],
+    [473, 635],
+    [482, 650],
+    [505, 635],
+    [497, 585],
+    [470, 580],
+    [492, 545],
+    [520, 530],
+    [555, 535],
+    [570, 570],
+    [568, 600],
+    [555, 625],
+    [575, 648],
+    [605, 680],
+    [610, 720],
+    [632, 790],
+    [625, 860],
+    [590, 895],
+    [590, 1050],
+    [565, 1210],
+    [480, 1180],
+    [530, 1060],
+    [515, 980],
+    [450, 1080],
+    [430, 1240],
+    [385, 1230],
+    [405, 1060],
+    [440, 960],
+    [418, 930],
+    [430, 880],
+    [445, 700],
+    [465, 665],
+    [460, 640],
+    [463, 497],
+    [445, 493],
+  ],
+];
+const landscapePeople: ParcelPoint[][] = [
+  [
+    [988, 385],
+    [1010, 373],
+    [1045, 380],
+    [1050, 395],
+    [1040, 420],
+    [1075, 430],
+    [1088, 455],
+    [1085, 505],
+    [1068, 515],
+    [1068, 565],
+    [1062, 640],
+    [1064, 665],
+    [1062, 725],
+    [1050, 752],
+    [1025, 750],
+    [1036, 700],
+    [1036, 650],
+    [1030, 600],
+    [1012, 597],
+    [985, 655],
+    [985, 690],
+    [955, 690],
+    [948, 650],
+    [955, 610],
+    [985, 565],
+    [990, 515],
+    [982, 495],
+    [985, 450],
+    [1000, 430],
+    [1005, 405],
+  ],
+];
 
-  const fadeIn = {
-    hidden: { opacity: reduceMotion ? 1 : 0, y: reduceMotion ? 0 : 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: reduceMotion ? 0 : 0.6, ease },
-    },
-  };
+/** Kebalikan siluet: seluruh foto kecuali bagian dalam tiap poligon. */
+function behind(
+  people: ParcelPoint[][],
+  { width, height }: { width: number; height: number },
+): CSSProperties {
+  const corner: ParcelPoint = [0, 0];
+  const frame: ParcelPoint[] = [
+    corner,
+    [width, 0],
+    [width, height],
+    [0, height],
+    corner,
+  ];
+  const path = [
+    ...frame,
+    ...people.flatMap((outline) => [...outline, outline[0], corner]),
+  ]
+    .map(
+      ([x, y]) =>
+        `${((x / width) * 100).toFixed(2)}% ${((y / height) * 100).toFixed(2)}%`,
+    )
+    .join(",");
+  return { clipPath: `polygon(evenodd,${path})` };
+}
 
-  const parent = {
-    hidden: {},
-    visible: {
-      transition: {
-        staggerChildren: reduceMotion ? 0 : 0.08,
-        delayChildren: reduceMotion ? 0 : 0.15,
-      },
-    },
-  };
+function HeroPicture() {
+  const common = { alt: portrait.alt, sizes: "100vw" };
+  const wide = getImageProps({
+    ...common,
+    src: landscape.src,
+    width: landscape.width,
+    height: landscape.height,
+  }).props;
+  const tall = getImageProps({
+    ...common,
+    src: portrait.src,
+    width: portrait.width,
+    height: portrait.height,
+    loading: "eager",
+    fetchPriority: "high",
+  }).props;
 
   return (
+    <picture>
+      <source
+        media="(orientation: landscape)"
+        srcSet={wide.srcSet}
+        sizes={wide.sizes}
+      />
+      <img {...tall} className="h-full w-full" />
+    </picture>
+  );
+}
+
+/** Pelat berasio foto yang selalu menutup layar; dipakai foto dan bidangnya. */
+const plate =
+  "absolute left-[60%] top-0 aspect-[720/1280] w-[max(100cqw,56.25cqh)] -translate-x-[60%] md:portrait:-top-[14cqh] landscape:bottom-0 landscape:left-[35%] landscape:top-auto landscape:aspect-[1600/806] landscape:w-[max(100cqw,198.52cqh)] landscape:-translate-x-[35%] landscape:max-xl:left-1/2 landscape:max-xl:-translate-x-1/2";
+
+/**
+ * Hero beranda. Foto dan gambar bidang berbagi satu "pelat" yang selalu menutup
+ * layar dengan rasio asli fotonya, jadi titik ukur tetap menempel pada lahan di
+ * ukuran layar mana pun. Layar tegak memakai foto potret, layar mendatar foto
+ * lebar. Seluruhnya HTML dan CSS: tampil penuh tanpa JavaScript.
+ */
+export function HomeHeroSection() {
+  return (
     <section
-      ref={ref}
+      data-tone="forest"
       className="relative isolate overflow-hidden bg-forest-950 text-white"
     >
-      <motion.div
-        className="absolute inset-0 -z-10"
-        style={reduceMotion ? undefined : { y: bgY, willChange: "transform" }}
-      >
-        {/* One settle, then still. A permanently running scale on a
-            full-viewport image competes with the scroll parallax for the
-            same compositor layer. */}
-        <motion.div
-          className="absolute inset-0"
-          style={{ willChange: "transform" }}
-          initial={reduceMotion ? false : { scale: 1.06 }}
-          animate={{ scale: 1 }}
-          transition={{ duration: reduceMotion ? 0 : 6, ease }}
-        >
-          <Image
-            src={imageUrl}
-            alt=""
-            fill
-            priority={priority}
-            sizes="100vw"
-            className="object-cover object-center"
-          />
-        </motion.div>
-
-        <div
-          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-forest-950 via-forest-950/85 to-forest-950/40"
-          aria-hidden
-        />
-        <div
-          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-forest-950 via-transparent to-forest-950/50"
-          aria-hidden
-        />
-      </motion.div>
-
-      <motion.div
-        className="relative z-10 mx-auto grid min-h-[min(96vh,940px)] max-w-[1200px] px-6 md:px-10 lg:grid-cols-12 lg:gap-0"
-        style={
-          reduceMotion ? undefined : { y: contentY, willChange: "transform" }
-        }
-      >
-        <div className="flex flex-col justify-center py-24 lg:col-span-8 lg:py-32">
-          <motion.div variants={parent} initial="hidden" animate="visible">
-            <motion.div
-              variants={fadeIn}
-              className="flex items-center gap-4 text-xs font-semibold uppercase tracking-[0.18em] text-brass"
-            >
-              <span aria-hidden className="block h-px w-12 bg-brass" />
-              PT Presisi Konsulindo Prima
-            </motion.div>
-
-            <MaskedText
-              as="h1"
-              text={title}
-              delay={0.1}
-              trigger="mount"
-              className="font-display text-display mt-10 max-w-[16ch] text-balance"
-            />
-
-            <motion.p
-              variants={fadeIn}
-              className="mt-8 max-w-[46ch] text-pretty text-base leading-8 text-white/70 sm:text-[1.05rem]"
-            >
-              {subtitle}
-            </motion.p>
-
-            <motion.div
-              variants={fadeIn}
-              className="mt-12 flex flex-wrap items-center gap-4"
-            >
-              <Button href={primaryHref} variant="solid" tone="light">
-                {primaryLabel}
-              </Button>
-              <Button href={secondaryHref} variant="outline" tone="light">
-                {secondaryLabel}
-              </Button>
-            </motion.div>
-
-            {hasStats() && (
-              <motion.div variants={fadeIn} className="mt-16">
-                <StatBlock tone="light" />
-              </motion.div>
-            )}
-          </motion.div>
+      <div className="absolute inset-0 -z-10 [container-type:size]">
+        <div className={plate}>
+          <HeroPicture />
         </div>
+        {/* Gelap di balik masthead dan teks; lahannya dibiarkan terang. */}
+        <div className="absolute inset-x-0 top-0 h-[45%] bg-gradient-to-b from-forest-950/85 via-forest-950/45 to-transparent landscape:h-48 landscape:via-forest-950/30" />
+        <div className="absolute inset-x-0 bottom-0 h-[48%] bg-gradient-to-t from-forest-950 via-forest-950/85 to-transparent landscape:hidden" />
+        <div className="absolute inset-y-0 left-0 w-[68%] bg-gradient-to-r from-forest-950 via-forest-950/80 to-transparent portrait:hidden" />
+        <div className={plate}>
+          <div
+            className="absolute inset-0 landscape:hidden"
+            style={behind(portraitPeople, portrait)}
+          >
+            <div className="w-[88.889%]">
+              <ParcelDraw
+                trigger="load"
+                tone="forest"
+                detail={false}
+                points={portraitParcel}
+              />
+            </div>
+          </div>
+          <div
+            className="absolute inset-0 portrait:hidden"
+            style={behind(landscapePeople, landscape)}
+          >
+            <div className="w-[40%]">
+              <ParcelDraw
+                trigger="load"
+                tone="forest"
+                detail={false}
+                points={landscapeParcel}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
 
-        <div className="hidden lg:col-span-4 lg:block" aria-hidden />
-      </motion.div>
-
-      {/* Scroll cue: a hairline that keeps drawing itself downward. */}
-      {!reduceMotion && (
-        <div
-          aria-hidden
-          className="pointer-events-none absolute bottom-0 left-6 z-10 hidden h-24 w-px overflow-hidden bg-white/15 md:left-10 md:block"
-        >
-          <motion.span
-            className="block h-1/2 w-px bg-brass"
-            initial={{ y: "-100%" }}
-            animate={{ y: "200%" }}
-            transition={{
-              duration: 2.4,
-              repeat: Infinity,
-              ease: "easeInOut",
-              repeatDelay: 0.6,
-            }}
+      <div className="mx-auto flex min-h-svh w-full max-w-[1200px] flex-col justify-between gap-64 px-6 pb-8 pt-28 md:px-10 landscape:justify-center landscape:gap-8 landscape:pb-16 short:gap-3 short:pb-6 short:pt-22">
+        <div>
+          <p className="eyebrow enter text-white">
+            Legalitas &amp; pemetaan tanah
+          </p>
+          <MaskedText
+            as="h1"
+            text="Urusan tanah butuh presisi."
+            trigger="mount"
+            delay={0.08}
+            className="font-display text-display mt-5 max-w-[12ch] short:mt-2 short:text-[2.25rem]!"
           />
         </div>
-      )}
+        <div className="max-w-[30rem] landscape:max-w-[27rem]">
+          <p
+            className="enter text-pretty text-base leading-7 text-white/90 md:text-lg md:leading-8 short:max-w-[38vw] short:text-sm short:leading-6"
+            style={{ "--delay": "250ms", "--rise": "16px" } as CSSProperties}
+          >
+            Kami mengukur bidangnya di lapangan, memeriksa dokumennya, dan
+            mendampingi pengurusan sertipikatnya.
+          </p>
+          <div
+            className="enter mt-6 flex flex-wrap items-center gap-x-8 gap-y-4 md:mt-8 short:mt-4"
+            style={{ "--delay": "350ms", "--rise": "16px" } as CSSProperties}
+          >
+            <WhatsAppButton variant="light" />
+            <Button href="/layanan" variant="link" tone="light">
+              Lihat layanan
+            </Button>
+          </div>
+        </div>
+      </div>
     </section>
   );
 }

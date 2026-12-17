@@ -1,9 +1,8 @@
 "use client";
 
-import { Fragment } from "react";
-import { motion, useReducedMotion } from "framer-motion";
-
-const ease = [0.22, 1, 0.36, 1] as const;
+import { Fragment, type CSSProperties } from "react";
+import { cn } from "@/lib/cn";
+import { useReveal } from "@/components/animations/useReveal";
 
 type Tag = "h1" | "h2" | "h3" | "div";
 
@@ -22,24 +21,16 @@ type Tag = "h1" | "h2" | "h3" | "div";
  * The resting word must therefore start further down than 100% — 130% clears
  * the padded box so no ascender peeks through before the animation runs.
  *
- * Each word uses *named* variants rather than inline initial/animate objects.
- * Framer Motion propagates a parent's variant state down the React tree, and a
- * child that only has inline objects cannot resolve an inherited "visible" —
- * it would stay parked below the mask, invisible.
+ * `trigger="mount"` is for headlines above the fold: a CSS keyframe that starts
+ * with the first paint and needs no JavaScript. "view" is for everything below.
  *
- * `trigger="mount"` is for headlines above the fold, where waiting on an
- * intersection is pointless; "view" is the default for everything below.
- *
- * The scroll trigger lives on the heading, never on the words. `whileInView`
- * is backed by an IntersectionObserver, and an observed element's intersection
- * rect is clipped by its ancestors' overflow — a word parked at 130% inside
- * `overflow-hidden` is clipped to zero area, so it can never report itself as
- * in view and the reveal would never fire. The heading is unclipped, so it
- * sees the viewport; the words follow it through variant propagation.
+ * The scroll trigger lives on the heading, never on the words. An observed
+ * element's intersection rect is clipped by its ancestors' overflow, so a word
+ * parked at 130% inside `overflow-hidden` could never report itself in view.
  */
 export function MaskedText({
   text,
-  as = "h2",
+  as: Tag = "h2",
   className,
   delay = 0,
   trigger = "view",
@@ -50,49 +41,33 @@ export function MaskedText({
   delay?: number;
   trigger?: "view" | "mount";
 }) {
-  const reduceMotion = useReducedMotion();
-  const Tag = as;
-  const words = text.split(" ");
-
-  if (reduceMotion) {
-    return <Tag className={className}>{text}</Tag>;
-  }
-
-  const MotionTag = motion[Tag];
-
-  const motionState =
-    trigger === "mount"
-      ? { animate: "visible" as const }
-      : {
-          whileInView: "visible" as const,
-          viewport: { once: true, margin: "-60px" as const },
-        };
+  const ref = useReveal<HTMLHeadingElement>(trigger === "view");
 
   return (
-    <MotionTag className={className} initial="hidden" {...motionState}>
-      {words.map((word, i) => (
+    <Tag ref={ref} className={className}>
+      {text.split(" ").map((word, i) => (
         <Fragment key={`${word}-${i}`}>
           {i > 0 ? " " : null}
           <span
             data-word
             className="inline-block overflow-hidden pb-[0.2em] -mb-[0.2em] align-bottom"
           >
-            <motion.span
-              className="inline-block"
-              style={{ willChange: "transform" }}
-              variants={{
-                hidden: { y: "130%" },
-                visible: {
-                  y: 0,
-                  transition: { duration: 0.6, delay: delay + i * 0.045, ease },
-                },
-              }}
+            <span
+              className={cn(
+                "inline-block",
+                trigger === "mount" && "enter-word",
+              )}
+              style={
+                {
+                  "--delay": `${(delay + i * 0.045) * 1000}ms`,
+                } as CSSProperties
+              }
             >
               {word}
-            </motion.span>
+            </span>
           </span>
         </Fragment>
       ))}
-    </MotionTag>
+    </Tag>
   );
 }

@@ -1,0 +1,154 @@
+/* Satu satuan waktu = satu tahap. --at: kapan bagian mulai, --d: lamanya,
+   --t: posisi sekarang (0 sampai 6). Gulir menggeser --t pada animasi yang
+   dijeda; di HP garis waktu yang sama berjalan sendiri satu tahap. Tanpa
+   data-reveal (tanpa JS, reduced motion) gambar diam dalam keadaan akhir. */
+.diagram {
+  --unit: 2.6s;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .diagram[data-reveal]
+    :is(.fade, .pop, .draw, .ping, .fly, .wipe, .scan, .out) {
+    animation-duration: calc(var(--d, 0.25) * var(--unit));
+    animation-delay: calc((var(--at) - var(--t)) * var(--unit));
+    animation-fill-mode: both;
+    animation-timing-function: var(--ease-survey);
+  }
+
+  .diagram[data-reveal="wait"]
+    :is(.fade, .pop, .draw, .ping, .fly, .wipe, .scan, .out),
+  .diagram[data-reveal="scrub"]
+    :is(.fade, .pop, .draw, .ping, .fly, .wipe, .scan, .out) {
+    animation-play-state: paused;
+  }
+
+  .diagram[data-reveal] .fade {
+    animation-name: fade;
+  }
+  .diagram[data-reveal] .pop {
+    animation-name: pop;
+  }
+  .diagram[data-reveal] .draw {
+    animation-name: draw;
+    animation-timing-function: linear;
+  }
+  .diagram[data-reveal] .ping {
+    animation-name: ping;
+  }
+  .diagram[data-reveal] .fly {
+    animation-name: fly;
+    animation-timing-function: linear;
+  }
+  .diagram[data-reveal] .wipe {
+    animation-name: wipe;
+    animation-timing-function: linear;
+  }
+  .diagram[data-reveal] .scan {
+    animation-name: scan;
+    animation-timing-function: linear;
+  }
+  .diagram[data-reveal] .out {
+    animation-name: out;
+  }
+}
+
+.pop,
+.ping {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.ping,
+.scan {
+  opacity: 0;
+}
+
+/* Ujung jalur terbang; titik singgah di `fly` mengikuti FLIGHT. */
+.fly {
+  transform: translate(70px, 430px);
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* Bingkai pertama kosong: cincin tidak boleh terlihat sebelum waktunya. */
+@keyframes ping {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  5% {
+    opacity: 0.9;
+  }
+  to {
+    opacity: 0;
+    transform: scale(3);
+  }
+}
+
+@keyframes fly {
+  0% {
+    transform: translate(70px, 130px);
+  }
+  21.5% {
+    transform: translate(530px, 130px);
+  }
+  26.17% {
+    transform: translate(530px, 230px);
+  }
+  47.66% {
+    transform: translate(70px, 230px);
+  }
+  52.34% {
+    transform: translate(70px, 330px);
+  }
+  73.83% {
+    transform: translate(530px, 330px);
+  }
+  78.5% {
+    transform: translate(530px, 430px);
+  }
+}
+
+@keyframes wipe {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes scan {
+  0% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+  4%,
+  96% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(600px);
+  }
+}

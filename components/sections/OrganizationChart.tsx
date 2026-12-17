@@ -1,63 +1,73 @@
-export type OrgNode = {
-  title: string;
-  name?: string;
-  children?: OrgNode[];
-};
+import type { OrgNode } from "@/lib/data/organization";
+import { Reveal } from "@/components/animations/Reveal";
 
-function Node({ node, level }: { node: OrgNode; level: number }) {
-  const isRoot = level === 0;
+export type { OrgNode };
 
+/** Titik ukur pada simpul garis. */
+function Point() {
   return (
-    <div className={isRoot ? "text-center" : ""}>
-      <div
-        className={
-          isRoot
-            ? "font-display mx-auto w-fit border border-white/25 px-8 py-5 text-2xl"
-            : // Stacked on phones each division carries its own rule. Side by
-              // side the rule moves up to the grid container so the branch
-              // reads as one continuous line instead of three loose segments.
-              "border-t border-white/20 pt-5 text-sm font-semibold uppercase tracking-[0.12em] md:border-t-0"
-        }
-      >
-        {node.title}
-        {node.name ? (
-          <div className="mt-1 text-xs uppercase tracking-[0.14em] text-white/50">
-            {node.name}
-          </div>
-        ) : null}
-      </div>
-
-      {node.children?.length ? (
-        <>
-          {isRoot && (
-            <span aria-hidden className="mx-auto block h-10 w-px bg-white/25" />
-          )}
-          <div
-            className={
-              isRoot
-                ? "grid gap-10 text-left md:grid-cols-3 md:border-t md:border-white/20"
-                : "mt-4 grid gap-3"
-            }
-          >
-            {node.children.map((child) =>
-              isRoot ? (
-                <Node key={child.title} node={child} level={level + 1} />
-              ) : (
-                <div
-                  key={child.title}
-                  className="text-sm leading-7 text-white/70"
-                >
-                  {child.title}
-                </div>
-              ),
-            )}
-          </div>
-        </>
-      ) : null}
-    </div>
+    <span
+      aria-hidden="true"
+      className="absolute -left-[5px] top-[19px] h-[11px] w-[11px] rounded-full border-2 border-forest-700 bg-canvas lg:-top-[5px]"
+    />
   );
 }
 
+/**
+ * Bagan organisasi yang dibaca seperti garis ukur: satu garis menghubungkan
+ * semua divisi. Garisnya tegak di HP dan mendatar mulai `lg`.
+ */
 export function OrganizationChart({ data }: { data: OrgNode }) {
-  return <Node node={data} level={0} />;
+  const divisions = data.children ?? [];
+
+  return (
+    <div>
+      <div className="font-display w-fit bg-forest-950 px-7 py-4 text-2xl text-white">
+        {data.title}
+        {data.name && (
+          <div className="mt-1 font-sans text-sm text-white/75">
+            {data.name}
+          </div>
+        )}
+      </div>
+
+      {divisions.length > 0 && (
+        <ul className="ml-7 lg:flex lg:pt-12">
+          {divisions.map((division, i) => (
+            <li
+              key={division.title}
+              className="relative border-l border-forest-700/50 pl-7 pt-3 last:border-transparent lg:flex-1 lg:border-l-0 lg:border-t lg:pl-0 lg:pr-8 lg:pt-8"
+            >
+              {/* Garis turun: di HP sampai titik terakhir, di layar lebar dari kotak pimpinan. */}
+              {i === divisions.length - 1 && (
+                <span
+                  aria-hidden="true"
+                  className="absolute -left-px top-0 h-6 w-px bg-forest-700/50 lg:hidden"
+                />
+              )}
+              {i === 0 && (
+                <span
+                  aria-hidden="true"
+                  className="absolute -top-12 left-0 hidden h-12 w-px bg-forest-700/50 lg:block"
+                />
+              )}
+              <Point />
+              <Reveal delay={i * 0.08} y={14}>
+                <h3 className="font-display text-xl leading-snug text-balance">
+                  {division.title}
+                </h3>
+                {division.children && (
+                  <ul className="mt-3 grid gap-1 pb-8 text-base leading-7 text-ink-muted">
+                    {division.children.map((role) => (
+                      <li key={role.title}>{role.title}</li>
+                    ))}
+                  </ul>
+                )}
+              </Reveal>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
 }

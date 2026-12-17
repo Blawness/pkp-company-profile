@@ -18,26 +18,26 @@
       "consultation": "Konsultasi",
       "seeDetail": "Lihat detail",
       "seeDetails": "Lihat Detail Kontak",
-      "seeServices": "Lihat Layanan",
+      "seeServices": "Lihat layanan",
       "moreAboutUs": "Selengkapnya tentang kami",
       "send": "Kirim",
       "sending": "Mengirim...",
       "backToHome": "Kembali ke Beranda"
     },
     "footer": {
-      "description": "Konsultasi pertanahan dan pengurusan sertifikat tanah secara profesional, transparan, dan berintegritas.",
+      "description": "Konsultasi pertanahan dan pengurusan sertipikat tanah secara profesional, transparan, dan berintegritas.",
       "menu": "Menu",
       "contact": "Kontak",
-      "rights": "© {year} PT Presisi Konsulindo Prima. All rights reserved."
+      "rights": "© {year} PT Presisi Konsulindo Prima. Hak cipta dilindungi."
     }
   },
   "Company": {
     "name": "PT Presisi Konsulindo Prima",
-    "tagline": "Konsultasi pertanahan & pengurusan sertifikat tanah",
+    "tagline": "Konsultasi pertanahan & pengurusan sertipikat tanah",
     "description": "Perusahaan jasa konsultasi dan layanan pertanahan yang membantu klien memahami, menganalisa, dan menyelesaikan kebutuhan legalitas tanah secara profesional, transparan, dan berintegritas.",
-    "vision": "Menjadi mitra konsultasi pertanahan dan pengurusan sertifikat tanah yang paling terpercaya melalui standar profesional, kepatuhan regulasi, dan layanan yang transparan.",
+    "vision": "Menjadi mitra konsultasi pertanahan dan pengurusan sertipikat tanah yang paling terpercaya melalui standar profesional, kepatuhan regulasi, dan layanan yang transparan.",
     "mission": [
-      "Memberikan layanan konsultasi hukum pertanahan dan pengurusan sertifikat tanah secara akuntabel.",
+      "Memberikan layanan konsultasi hukum pertanahan dan pengurusan sertipikat tanah secara akuntabel.",
       "Mendampingi klien dari tahap analisis hingga dokumen siap proses, sesuai regulasi pertanahan dan tata ruang yang berlaku.",
       "Mengutamakan integritas, kepatuhan hukum, dan kualitas dokumen agar proses berjalan jelas dan terukur.",
       "Meningkatkan kualitas layanan melalui perbaikan berkelanjutan dan pengembangan kompetensi tim."
@@ -49,108 +49,90 @@
   },
   "Home": {
     "title": "PT Presisi Konsulindo Prima | Konsultan Pertanahan & Pengurusan Sertifikat Tanah",
-    "description": "Konsultasi pertanahan & pengurusan sertifikat tanah secara profesional, transparan, dan berintegritas.",
-    "hero": {
-      "title": "Konsultasi Pertanahan & Pengurusan Sertifikat Tanah",
-      "subtitle": "Pendampingan legalitas lahan dari analisis dokumen hingga proses sertifikasi. Transparan, sesuai regulasi, dan terukur."
-    },
-    "about": {
-      "label": "Tentang Kami",
-      "description": "Perusahaan jasa konsultasi dan layanan pertanahan yang membantu klien memahami, menganalisa, dan menyelesaikan kebutuhan legalitas tanah secara profesional, transparan, dan berintegritas.",
-      "eyebrow": "Tentang Kami"
-    },
-    "visionMission": {
-      "vision": "Visi",
-      "mission": "Misi",
-      "tagline": "Konsultasi pertanahan & pengurusan sertifikat tanah",
-      "ctaDescription": "Konsultasikan kebutuhan Anda—kami bantu dari analisis hingga dokumen siap proses.",
-      "eyebrow": "Visi & Misi"
-    },
-    "services": {
-      "eyebrow": "Layanan",
-      "title": "Tiga pilar layanan pertanahan",
-      "lead": "Dari kajian hukum sampai penerbitan sertifikat dan pengukuran bidang — satu alur pendampingan yang terukur."
-    }
+    "description": "Konsultasi pertanahan & pengurusan sertifikat tanah secara profesional, transparan, dan berintegritas."
   },
   "About": {
     "title": "Tentang Kami",
-    "description": "Profil PT Presisi Konsulindo Prima: konsultasi pertanahan dan pengurusan sertifikat tanah dengan fokus pada kepatuhan regulasi.",
+    "description": "Profil PT Presisi Konsulindo Prima: tim legal dan tim ukur untuk konsultasi pertanahan, pengurusan sertifikat, dan pengukuran lahan di Jakarta, Bali, dan Lombok.",
     "hero": {
-      "title": "Mitra Konsultasi Pertanahan yang Terukur",
-      "subtitle": "Berfokus pada kepatuhan regulasi, kualitas dokumen, dan pendampingan yang transparan untuk kebutuhan pertanahan dan sertifikat tanah."
+      "title": "Satu tim untuk urusan ukur dan urusan berkas",
+      "subtitle": "Masalah tanah jarang hanya soal dokumen atau hanya soal batas. Karena itu konsultan hukum pertanahan dan juru ukur kami bekerja di satu tempat."
+    },
+    "profile": {
+      "eyebrow": "Siapa kami",
+      "services": "Layanan",
+      "office": "Kantor",
+      "hours": "Jam kerja"
+    },
+    "approach": {
+      "eyebrow": "Cara kerja",
+      "title": "Periksa dulu, baru melangkah",
+      "lead": "Empat langkah ini yang umumnya kami lalui, supaya Anda tahu apa yang sedang dikerjakan dan apa yang masih kurang.",
+      "steps": [
+        {
+          "title": "Mendengar keadaan tanahnya",
+          "description": "Anda menceritakan lokasi, dokumen yang dipegang, dan tujuan Anda. Dari situ kami tahu apa yang perlu dilihat lebih dulu."
+        },
+        {
+          "title": "Memeriksa dokumen",
+          "description": "Kami membaca dokumen yang ada, mencocokkan nama, luas, dan batasnya, lalu menyebutkan bagian yang kurang atau tidak sesuai."
+        },
+        {
+          "title": "Mengukur bila diperlukan",
+          "description": "Kalau batas atau luasnya belum jelas, tim ukur datang ke lahan dan mencatat posisi titik batas berdasarkan dokumen atau penunjukan pihak terkait."
+        },
+        {
+          "title": "Menyiapkan berkas",
+          "description": "Dokumen disusun sampai siap diproses sesuai aturan pertanahan dan tata ruang. Keputusan akhirnya tetap di instansi yang berwenang."
+        }
+      ]
     },
     "visionMission": {
       "vision": "Visi",
       "mission": "Misi"
     },
     "organization": {
-      "title": "Struktur Organisasi",
-      "chart": {
-        "title": "Direktur Utama",
-        "children": [
-          {
-            "title": "Divisi Legal & Kepatuhan",
-            "children": [
-              {
-                "title": "Legal Officer"
-              },
-              {
-                "title": "Dokumentasi & Administrasi"
-              }
-            ]
-          },
-          {
-            "title": "Divisi Sertifikasi & Perizinan",
-            "children": [
-              {
-                "title": "Pengurusan Sertifikat"
-              },
-              {
-                "title": "Perizinan KKPR/LSD"
-              }
-            ]
-          },
-          {
-            "title": "Divisi Layanan Klien",
-            "children": [
-              {
-                "title": "Customer Support"
-              },
-              {
-                "title": "Quality Assurance"
-              }
-            ]
-          }
-        ]
-      }
+      "eyebrow": "Struktur organisasi",
+      "title": "Siapa mengerjakan apa",
+      "lead": "Empat divisi di bawah Direktur Utama. Berkas dan hasil ukur ditangani orang yang berbeda, tetapi untuk klien yang sama."
+    },
+    "area": {
+      "eyebrow": "Wilayah layanan",
+      "regions": ["Jakarta", "Bali", "Lombok"],
+      "note": "Tanah Anda di luar tiga wilayah ini? Tanyakan dulu. Tim ukur kami juga bekerja di Bandung, Jawa Barat, pada Desember 2026.",
+      "link": "Lihat dokumentasinya"
+    },
+    "closing": {
+      "title": "Ceritakan keadaan tanah Anda",
+      "description": "Sebutkan lokasinya, dokumen yang Anda pegang, dan apa yang ingin Anda capai. Percakapan dimulai dari sana.",
+      "message": "Halo PKP, saya ingin menceritakan keadaan tanah saya. Lokasinya di ..."
     }
   },
   "Services": {
     "title": "Layanan",
-    "description": "Layanan konsultasi hukum pertanahan dan pengurusan sertifikat tanah oleh PT Presisi Konsulindo Prima.",
+    "description": "Konsultasi hukum pertanahan, pengurusan sertifikat tanah, dan pengukuran lahan oleh PT Presisi Konsulindo Prima.",
     "hero": {
-      "title": "Layanan Konsultasi dan Pengukuran Tanah",
-      "subtitle": "Pendampingan konsultasi pertanahan, pengukuran lahan, kajian hukum, dan pengurusan sertifikat—disusun rapi sesuai kebutuhan proses Anda."
+      "title": "Hukum, sertipikat, dan batas tanah harus saling cocok.",
+      "subtitle": "PKP menangani ketiganya: konsultasi hukum pertanahan, pengurusan sertipikat, dan pengukuran lahan. Pilih satu layanan atau gabungkan sesuai kebutuhan Anda.",
+      "layers": {
+        "law": "Aturan",
+        "title": "Sertipikat",
+        "survey": "Batas"
+      }
     },
-    "pageDescription": "Layanan utama PT Presisi Konsulindo Prima untuk kebutuhan konsultasi hukum pertanahan dan pengurusan sertifikat tanah.",
     "list": {
       "konsultasi-hukum-pertanahan": {
         "title": "Konsultasi Hukum Pertanahan",
-        "description": "Ditujukan untuk membantu klien memahami, menganalisa, dan menyelesaikan berbagai permasalahan hukum yang berkaitan dengan tanah dan pemanfaatannya.",
+        "short": "Konsultasi",
+        "description": "Kami membantu Anda memahami, menganalisa, dan menyelesaikan masalah hukum yang berkaitan dengan tanah dan pemanfaatannya.",
+        "cta": "Konsultasikan masalah tanah",
+        "whatsapp": "Halo PKP, saya ingin konsultasi hukum pertanahan. Masalah tanah saya: ",
+        "figure": {
+          "caption": "Ilustrasi. Satu bidang tanah bisa tersentuh lebih dari satu zona tata ruang, sehingga aturan pemanfaatannya perlu dibaca lebih dulu.",
+          "zoneA": "Zona A",
+          "zoneB": "Zona B"
+        },
         "sections": {
-          "faq": {
-            "title": "Layanan bantuan dan FAQ",
-            "items": [
-              {
-                "question": "Apa saja persyaratan mengajukan permohonan sertifikat hak guna bangunan untuk pertama kali?",
-                "answer": "Persyaratan umum meliputi KTP, KK, bukti perolehan tanah (seperti Akta Jual Beli), bukti pembayaran PBB tahun terakhir, dan surat pernyataan penguasaan fisik bidang tanah."
-              },
-              {
-                "question": "Bagaimana tata cara permohonan sertifikat yang tepat?",
-                "answer": "Proses diawali dengan pengumpulan dokumen alas hak, pendaftaran di kantor pertanahan, dilanjutkan dengan pengukuran fisik oleh petugas, pengumuman data fisik dan yuridis, hingga akhirnya penerbitan sertifikat."
-              }
-            ]
-          },
           "legal-study": {
             "title": "Layanan Kajian Hukum",
             "items": [
@@ -158,42 +140,80 @@
               "Penyusunan dan pemberian legal opinion pertanahan",
               "Konsultasi kepatuhan terhadap peraturan pertanahan dan tata ruang yang berlaku"
             ]
+          },
+          "faq": {
+            "title": "Layanan bantuan dan FAQ",
+            "items": [
+              {
+                "question": "Apa saja persyaratan mengajukan permohonan sertipikat hak guna bangunan untuk pertama kali?",
+                "answer": "Persyaratan umum meliputi KTP, KK, bukti perolehan tanah (seperti Akta Jual Beli), bukti pembayaran PBB tahun terakhir, dan surat pernyataan penguasaan fisik bidang tanah."
+              },
+              {
+                "question": "Bagaimana tata cara permohonan sertipikat yang tepat?",
+                "answer": "Proses diawali dengan pengumpulan dokumen alas hak, pendaftaran di kantor pertanahan, dilanjutkan dengan pengukuran fisik oleh petugas, pengumuman data fisik dan yuridis, hingga akhirnya penerbitan sertipikat."
+              }
+            ]
           }
+        },
+        "documents": {
+          "items": [
+            "Sertipikat atau bukti perolehan tanah yang Anda pegang",
+            "Surat atau perjanjian yang berkaitan dengan masalahnya",
+            "Kronologi singkat dan pertanyaan yang ingin dijawab"
+          ],
+          "note": "Siapkan yang sudah ada. Kekurangannya dibahas saat konsultasi."
         }
       },
       "pengurusan-sertifikat-tanah": {
-        "title": "Jasa Pengurusan Sertifikat Tanah",
-        "description": "Ditujukan untuk memastikan seluruh proses dilaksanakan sesuai peraturan yang berlaku, secara profesional, transparan, dan berintegritas.",
+        "title": "Jasa Pengurusan Sertipikat Tanah",
+        "short": "Sertipikat",
+        "description": "Kami mengurus dan mendampingi proses sertipikat tanah sesuai peraturan yang berlaku, secara profesional, transparan, dan berintegritas.",
+        "cta": "Tanya pengurusan sertipikat",
+        "whatsapp": "Halo PKP, saya ingin mengurus sertipikat tanah. Kondisi dokumen saya saat ini: ",
+        "figure": {
+          "caption": "Ilustrasi. Bidang Anda di antara bidang-bidang tetangga.",
+          "parcel": "Bidang Anda"
+        },
+        "process": {
+          "title": "Alur permohonan sertipikat",
+          "steps": [
+            "Pengumpulan dokumen alas hak",
+            "Pendaftaran di kantor pertanahan",
+            "Pengukuran fisik oleh petugas",
+            "Pengumuman data fisik dan yuridis",
+            "Penerbitan sertipikat"
+          ]
+        },
         "sections": {
           "first-time": {
             "title": "Pendaftaran Tanah Pertama Kali",
             "items": [
               "Pendampingan dan pemeriksaan fisik bidang tanah",
               "Validasi peta bidang tanah",
-              "Pendampingan proses penerbitan sertifikat tanah"
+              "Pendampingan proses penerbitan sertipikat tanah"
             ]
           },
           "rights": {
-            "title": "Pengurusan Sertifikat Hak Atas Tanah",
+            "title": "Pengurusan Sertipikat Hak Atas Tanah",
             "items": [
               "Pengurusan sertifikasi Hak Milik",
-              "Pengurusan penerbitan, perpanjangan dan pembaruan sertifikat HGB",
-              "Pengurusan penerbitan, perpanjangan dan pembaruan sertifikat HGU",
-              "Pengurusan penerbitan, perpanjangan dan pembaruan sertifikat Hak Pakai"
+              "Pengurusan penerbitan, perpanjangan dan pembaruan sertipikat HGB",
+              "Pengurusan penerbitan, perpanjangan dan pembaruan sertipikat HGU",
+              "Pengurusan penerbitan, perpanjangan dan pembaruan sertipikat Hak Pakai"
             ]
           },
           "transfer": {
-            "title": "Balik Nama Sertifikat",
+            "title": "Balik Nama Sertipikat",
             "items": [
-              "Pengecekan dan validasi sertifikat",
+              "Pengecekan dan validasi sertipikat",
               "Pendampingan pembuatan akta PPAT",
               "Pendampingan pembayaran PPH dan BPHTB"
             ]
           },
           "split-merge": {
-            "title": "Pemecahan atau Penggabungan Sertifikat",
+            "title": "Pemecahan atau Penggabungan Sertipikat",
             "items": [
-              "Pengecekan dan validasi sertifikat",
+              "Pengecekan dan validasi sertipikat",
               "Validasi dokumen hukum"
             ]
           },
@@ -206,11 +226,26 @@
               "Pengurusan penerbitan rekomendasi LSD"
             ]
           }
+        },
+        "documents": {
+          "items": [
+            "KTP dan Kartu Keluarga",
+            "Bukti perolehan tanah, seperti Akta Jual Beli",
+            "Bukti pembayaran PBB tahun terakhir",
+            "Surat pernyataan penguasaan fisik bidang tanah"
+          ],
+          "note": "Contoh untuk permohonan sertipikat pertama kali. Kelengkapannya bergantung pada jenis permohonan."
         }
       },
       "pengukuran-lahan": {
         "title": "Pengukuran Lahan",
-        "description": "Ditujukan untuk membantu memastikan data ukur dan batas bidang tanah tersusun jelas sebagai dasar administrasi, perencanaan, maupun proses lanjutan yang diperlukan.",
+        "short": "Pengukuran",
+        "description": "Kami membantu memastikan data ukur dan batas bidang tanah tersusun jelas sebagai dasar administrasi, perencanaan, maupun proses lanjutan yang diperlukan.",
+        "cta": "Tanya pengukuran lahan",
+        "whatsapp": "Halo PKP, saya ingin mengukur lahan. Lokasi dan perkiraan luasnya: ",
+        "figure": {
+          "main": "Menegakkan tongkat GNSS di pagar batas lahan. Bandung, Jawa Barat."
+        },
         "sections": {
           "scope": {
             "title": "Cakupan Layanan",
@@ -219,68 +254,114 @@
               "Identifikasi dan penegasan batas bidang tanah (berdasarkan dokumen/penunjukan pihak terkait)",
               "Penyusunan ringkasan hasil pengukuran untuk kebutuhan administrasi"
             ]
-          },
-          "docs": {
-            "title": "Dokumen & Data yang Umum Dibutuhkan",
-            "items": [
-              "Dokumen kepemilikan/alas hak (jika ada)",
-              "Identitas pemohon/pihak terkait",
-              "Informasi lokasi dan batas-batas yang diketahui"
-            ]
           }
+        },
+        "documents": {
+          "items": [
+            "Dokumen kepemilikan/alas hak (jika ada)",
+            "Identitas pemohon/pihak terkait",
+            "Informasi lokasi dan batas-batas yang diketahui"
+          ]
         }
       }
+    },
+    "nav": {
+      "label": "Pilih layanan"
+    },
+    "position": "Layanan {index}/{total}",
+    "scopeLabel": "Yang kami kerjakan",
+    "documentsLabel": "Dokumen & data yang umum dibutuhkan",
+    "closing": {
+      "title": "Belum yakin layanan mana yang Anda butuhkan?",
+      "lead": "Ceritakan kondisi tanah Anda lewat WhatsApp. Kami bantu menentukan langkah awalnya.",
+      "contact": "Kontak lainnya"
     }
   },
   "Contact": {
     "title": "Kontak",
-    "description": "Hubungi PT Presisi Konsulindo Prima untuk konsultasi pertanahan dan pengurusan sertifikat tanah.",
+    "description": "Hubungi PT Presisi Konsulindo Prima lewat WhatsApp, formulir, telepon, atau email untuk konsultasi pertanahan, pengurusan sertifikat, dan pengukuran tanah.",
     "hero": {
-      "title": "Hubungi Kami",
-      "subtitle": "Sampaikan kebutuhan Anda—kami bantu evaluasi awal, estimasi proses, dan langkah berikutnya."
+      "title": "Ceritakan urusan tanah Anda.",
+      "subtitle": "Paling mudah lewat WhatsApp. Sebutkan lokasi tanah, dokumen yang Anda pegang, dan hal yang ingin Anda selesaikan.",
+      "cta": "Mulai chat WhatsApp",
+      "toForm": "Atau kirim lewat formulir",
+      "caption": "Pengamatan GNSS, Bandung, Jawa Barat"
     },
-    "pageDescription": "Hubungi kami untuk informasi lebih lanjut. Kami akan merespons secepat mungkin.",
+    "topicsHead": {
+      "eyebrow": "Pesan pembuka",
+      "title": "Bingung mulai dari mana?",
+      "lead": "Pilih yang paling mirip dengan keadaan Anda. WhatsApp terbuka dengan pesan yang sudah terisi, dan Anda bisa mengubahnya sebelum dikirim."
+    },
+    "topics": {
+      "sertifikat": {
+        "title": "Tanah belum bersertipikat",
+        "message": "Halo PKP, tanah saya belum bersertipikat. Apa langkah awalnya dan dokumen apa yang perlu saya siapkan?"
+      },
+      "batas": {
+        "title": "Batas tanah tidak jelas",
+        "message": "Halo PKP, batas tanah saya tidak jelas. Bagaimana proses pengukurannya?"
+      },
+      "beli": {
+        "title": "Mau membeli tanah",
+        "message": "Halo PKP, saya berencana membeli tanah. Apa saja yang perlu diperiksa sebelum transaksi?"
+      },
+      "nama": {
+        "title": "Nama di dokumen berbeda",
+        "message": "Halo PKP, nama di dokumen tanah saya berbeda dengan KTP. Apa yang perlu saya urus?"
+      },
+      "hgb": {
+        "title": "HGB mendekati habis",
+        "message": "Halo PKP, masa berlaku HGB saya hampir habis. Apa pilihan saya?"
+      },
+      "lainnya": {
+        "title": "Urusan lain"
+      }
+    },
+    "pageDescription": "Ceritakan keadaannya dengan bahasa Anda sendiri. Nomor WhatsApp dan jenis kebutuhan boleh dikosongkan.",
     "form": {
-      "title": "Kirim Permintaan Anda",
+      "eyebrow": "Formulir",
+      "title": "Lebih suka menulis lewat formulir?",
       "name": "Nama",
       "namePlaceholder": "Nama Anda",
       "email": "Email",
       "emailPlaceholder": "nama@email.com",
+      "whatsapp": "Nomor WhatsApp (opsional)",
+      "whatsappPlaceholder": "08…",
+      "need": "Jenis kebutuhan (opsional)",
+      "needPlaceholder": "Pilih bila ada yang sesuai",
       "message": "Pesan",
-      "messagePlaceholder": "Jelaskan kebutuhan Anda...",
-      "success": "Pesan terkirim. Terima kasih!",
-      "error": "Gagal mengirim pesan. Coba lagi beberapa saat.",
-      "missing": "Formulir belum terhubung. Tombol kirim akan membuka aplikasi email Anda dengan pesan yang sudah terisi.",
+      "messagePlaceholder": "Lokasi tanah, dokumen yang ada, dan hal yang ingin diselesaikan",
+      "success": "Pesan Anda sudah terkirim.",
+      "successNext": "Terima kasih. Kami membalas ke email atau nomor WhatsApp yang Anda tulis. Kalau ada yang ingin ditambahkan, lanjutkan lewat WhatsApp.",
+      "successWhatsapp": "Lanjut di WhatsApp",
+      "sendAnother": "Kirim pesan lain",
+      "error": "Pesan belum terkirim.",
+      "errorNext": "Isian Anda masih tersimpan di formulir ini. Periksa koneksi lalu tekan Kirim lagi, atau kirim isi pesan yang sama lewat WhatsApp.",
+      "errorWhatsapp": "Kirim lewat WhatsApp",
+      "errorMessage": "Halo PKP, saya {name}. {message}",
+      "missing": "Tombol Kirim membuka aplikasi email Anda dengan pesan yang sudah terisi. Kalau tidak terbuka, hubungi kami lewat WhatsApp.",
       "validation": {
-        "nameMin": "Nama minimal 2 karakter",
-        "emailInvalid": "Email tidak valid",
-        "messageMin": "Pesan minimal 10 karakter"
+        "nameMin": "Tulis nama Anda, minimal 2 huruf.",
+        "emailInvalid": "Tulis alamat email yang lengkap, misalnya nama@email.com.",
+        "whatsappInvalid": "Nomor belum sesuai. Tulis 9 sampai 15 angka, atau kosongkan.",
+        "messageMin": "Tulis pesan Anda, minimal 10 huruf."
       },
       "mailtoSubject": "Permintaan konsultasi dari {name}"
     },
     "info": {
-      "title": "Informasi Kontak",
+      "title": "Kontak lain",
       "email": "Email",
-      "phone": "Telepon",
-      "address": "Alamat",
+      "phone": "Telepon kantor",
+      "instagram": "Instagram",
+      "address": "Alamat kantor",
       "maps": "Buka di Google Maps",
-      "operational": "Operasional"
-    }
-  },
-  "Articles": {
-    "title": "Artikel",
-    "description": "Artikel dan edukasi seputar pertanahan, sertifikasi, and update regulasi dari PT Presisi Konsulindo Prima.",
-    "hero": {
-      "title": "Artikel & Edukasi",
-      "subtitle": "Ringkasan topik penting seputar pertanahan, sertifikasi, dan proses legalitas—untuk membantu Anda mengambil langkah yang tepat."
-    },
-    "comingSoon": {
-      "title": "Coming soon. Kami sedang menyiapkan konten edukasi terbaik untuk Anda.",
-      "description": "Halaman artikel akan tersedia segera. Nantinya berisi edukasi singkat seputar pertanahan, sertifikasi, dan update regulasi."
+      "operational": "Jam operasional"
     }
   },
   "NotFound": {
-    "title": "Halaman tidak ditemukan",
-    "description": "Tautan yang Anda buka tidak tersedia."
+    "eyebrow": "404 · Halaman tidak ditemukan",
+    "title": "Titik ini tidak ada di peta kami.",
+    "description": "Alamat yang Anda buka salah tulis, atau halamannya sudah dipindahkan. Kembali ke beranda, atau tanyakan langsung kepada kami.",
+    "whatsapp": "Tanya lewat WhatsApp"
   }
 }
