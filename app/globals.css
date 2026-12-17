@@ -7,6 +7,9 @@
 /* Tailwind v4: make `dark:` variant class-based (instead of media) */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* HP yang dipegang mendatar */
+@custom-variant short (@media (orientation: landscape) and (max-height: 480px));
+
 :root {
   --background: #ffffff;
   --foreground: #0f172a;
@@ -86,6 +89,12 @@
   --color-ink: #111812;
   --color-ink-muted: #5a6560;
   --color-brass: #a8792c;
+  /* Teks kecil di latar terang: brass hanya 3,7:1, brass-ink lolos AA. */
+  --color-brass-ink: #7d5818;
+  /* Kuning brand: di atas forest/foto, atau sebagai bentuk. Bukan teks di latar terang. */
+  --color-marker: #eeb216;
+  /* Merah premark: hanya tanda silang GCP. */
+  --color-premark: #d6322b;
   --color-hairline: rgba(17, 24, 18, 0.12);
 
   --font-serif: var(--font-source-serif), Georgia, serif;
@@ -137,6 +146,34 @@ body {
   font-weight: 400;
 }
 
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-forest-700);
+    outline-offset: 3px;
+  }
+
+  [data-tone="forest"] :focus-visible {
+    outline-color: var(--color-marker);
+  }
+}
+
+/* Label kecil (eyebrow). Warnanya mengikuti latar: Section tone="forest",
+   Header dan Footer memasang data-tone="forest". */
+@layer components {
+  .eyebrow {
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-brass-ink);
+  }
+
+  [data-tone="forest"] .eyebrow {
+    color: var(--color-marker);
+  }
+}
+
 /* Simple accordion animation helpers (Tailwind v4 animation utilities rely on keyframes existing) */
 @keyframes accordion-down {
   from {
@@ -149,6 +186,189 @@ body {
 
 .animate-accordion-down {
   animation: accordion-down 200ms ease-out;
+}
+
+/* ---------------------------------------------------------------------------
+   Gerak. Semua keadaan diam adalah keadaan akhir: tanpa JavaScript, saat
+   dicetak, dan dengan prefers-reduced-motion isi langsung tampil lengkap.
+
+   - `.enter` / `.enter-word` berjalan dari CSS sejak lukisan pertama (hero).
+   - `[data-reveal]` dipasang useReveal() hanya pada elemen yang masih di bawah
+     lipatan: "wait" menahan di bingkai pertama, "play" menjalankannya.
+   --------------------------------------------------------------------------- */
+:root {
+  --ease-survey: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes mv-rise {
+  from {
+    opacity: var(--fade, 0);
+    transform: translateY(var(--rise, 24px));
+  }
+}
+
+@keyframes mv-word {
+  from {
+    transform: translateY(130%);
+  }
+}
+
+@keyframes mv-frame {
+  from {
+    opacity: 0;
+    transform: translateY(8%) scale(1.06);
+  }
+}
+
+@keyframes mv-line {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes mv-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes mv-slide {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes mv-slide-out {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes parcel-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes parcel-point {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+}
+
+@keyframes parcel-ping {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  5% {
+    opacity: 0.9;
+  }
+  to {
+    opacity: 0;
+    transform: scale(3);
+  }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .enter,
+  .mv-rise[data-reveal] {
+    animation: mv-rise 600ms var(--ease-survey) var(--delay, 0ms) backwards;
+  }
+
+  /* Paragraf hero adalah elemen LCP: naik tanpa memudar supaya langsung
+     terlukis. */
+  p.enter {
+    --fade: 1;
+  }
+
+  .enter-word,
+  [data-reveal] > [data-word] > span {
+    animation: mv-word 600ms var(--ease-survey) var(--delay, 0ms) backwards;
+  }
+
+  [data-reveal] > .mv-frame {
+    animation: mv-frame 700ms var(--ease-survey) backwards;
+  }
+
+  [data-reveal] > .mv-line {
+    animation: mv-line 700ms var(--ease-survey) var(--delay, 0ms) backwards;
+  }
+
+  .mv-rise[data-reveal="wait"],
+  [data-reveal="wait"] > [data-word] > span,
+  [data-reveal="wait"] > .mv-frame,
+  [data-reveal="wait"] > .mv-line {
+    animation-play-state: paused;
+  }
+
+  .page-enter {
+    animation: mv-fade 200ms ease-out;
+  }
+
+  .sheet-overlay[data-state="open"] {
+    animation: mv-fade 250ms ease-out;
+  }
+
+  .sheet-overlay[data-state="closed"] {
+    animation: mv-fade 200ms ease-in reverse forwards;
+  }
+
+  .sheet-panel[data-state="open"] {
+    animation: mv-slide 420ms var(--ease-survey);
+  }
+
+  .sheet-panel[data-state="closed"] {
+    animation: mv-slide-out 220ms ease-in forwards;
+  }
+
+  /* ParcelDraw: tiap bagian punya waktu mulai (--at) pada garis waktu 2400 ms.
+     Keadaan "scrub" menjeda animasi lalu menggesernya dengan delay negatif,
+     sehingga satu definisi melayani jalan otomatis dan yang dikendalikan gulir. */
+  .parcel[data-reveal] .parcel-line {
+    animation: parcel-draw 420ms ease-in-out calc(var(--at) * 1ms) backwards;
+  }
+
+  .parcel[data-reveal] .parcel-point {
+    animation: parcel-point 400ms var(--ease-survey) calc(var(--at) * 1ms)
+      backwards;
+  }
+
+  .parcel[data-reveal] .parcel-ping {
+    animation: parcel-ping 700ms ease-out calc(var(--at) * 1ms) backwards;
+  }
+
+  .parcel[data-reveal] .parcel-fade {
+    animation: mv-fade 600ms ease-out calc(var(--at) * 1ms) backwards;
+  }
+
+  .parcel[data-reveal="wait"]
+    :is(.parcel-line, .parcel-point, .parcel-ping, .parcel-fade),
+  .parcel[data-reveal="scrub"]
+    :is(.parcel-line, .parcel-point, .parcel-ping, .parcel-fade) {
+    animation-play-state: paused;
+  }
+
+  .parcel[data-reveal="scrub"]
+    :is(.parcel-line, .parcel-point, .parcel-ping, .parcel-fade) {
+    animation-delay: calc((var(--at) - var(--progress, 1) * 2400) * 1ms);
+  }
+}
+
+/* Cincin denyut hanya ada selama animasi; keadaan diamnya tidak terlihat. */
+.parcel-ping {
+  opacity: 0;
+}
+
+.parcel-point,
+.parcel-ping {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.contour-mask {
+  mask: url("/lapangan/kontur.svg") center / 100% 100% no-repeat;
 }
 
 /* Article / portfolio body copy. The HTML is injected as a string via

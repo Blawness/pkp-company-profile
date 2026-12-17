@@ -1,44 +1,11 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-/* eslint-disable @typescript-eslint/no-unused-vars */
-import { expect, test, describe, mock } from "bun:test";
-import React from "react";
-
-// The shared setup mock reports reduced motion, which short-circuits both
-// components. Override it here so the animated path is the one under test.
-mock.module("framer-motion", () => {
-  const tag = (name: string) => {
-    const Component = ({
-      children,
-      whileHover,
-      whileTap,
-      whileInView,
-      initial,
-      animate,
-      exit,
-      transition,
-      variants,
-      viewport,
-      ...props
-    }: any) => React.createElement(name, props, children);
-    Component.displayName = `motion.${name}`;
-    return Component;
-  };
-  const motion = new Proxy({} as Record<string, unknown>, {
-    get: (target, name: string) => {
-      if (!target[name]) target[name] = tag(name);
-      return target[name];
-    },
-  });
-  return {
-    motion,
-    AnimatePresence: ({ children }: any) => children,
-    useReducedMotion: () => false,
-  };
-});
+import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+import { act } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 
 import { render, screen } from "./test-utils";
 import { Reveal } from "@/components/animations/Reveal";
 import { MaskedText } from "@/components/animations/MaskedText";
+import { PageTransition } from "@/components/animations/PageTransition";
 
 describe("Reveal", () => {
   test("always renders its children", () => {
@@ -71,75 +38,78 @@ describe("MaskedText", () => {
 });
 
 /**
- * Regression guard for two separate ways this component went blank.
- *
- * First: Framer Motion propagates a parent's variant state down the tree; a
- * child holding only inline initial/animate objects cannot resolve an inherited
- * "visible" and stays parked at its initial offset, hidden behind the mask.
- *
- * Second, and the one that shipped: the scroll trigger sat on the word itself.
- * `whileInView` is an IntersectionObserver, and an observed element's
- * intersection rect is clipped by its ancestors' overflow — a word parked at
- * 130% inside `overflow-hidden` has zero visible area, so it could never report
- * itself in view and every h2 on the site stayed invisible forever. The trigger
- * therefore belongs on the unclipped heading, and the words follow by variant
- * propagation.
- *
- * The rendered DOM cannot show any of this (the test mock drops motion props),
- * so assert on the element tree the component returns.
+ * Regression guard for the ways these components went blank before: content
+ * rendered at opacity 0 until hydration, and a scroll trigger attached to a
+ * word whose clipped rect can never intersect. The resting state must be the
+ * finished state, and only `data-reveal` on the unclipped element may hide it.
  */
-describe("MaskedText variant contract", () => {
-  const wordSpans = (node: any): any[] => {
-    if (!node || typeof node !== "object") return [];
-    const kids = React.Children.toArray(node.props?.children ?? []);
-    if (node.props?.["data-word"] !== undefined) {
-      return kids.filter((k: any) => k?.props?.variants);
-    }
-    return kids.flatMap((k) => wordSpans(k));
-  };
+describe("reveal contract", () => {
+  const realObserver = globalThis.IntersectionObserver;
+  const realRect = Element.prototype.getBoundingClientRect;
+  let observed: Element[];
+  let enter: () => void;
+  let top: number;
 
-  test("each word animates via named variants, not inline objects", () => {
-    const tree: any = MaskedText({ text: "Kepastian Hukum", as: "h1" });
-    const spans = wordSpans(tree);
-
-    expect(spans.length).toBe(2);
-    expect(tree.props.initial).toBe("hidden");
-    for (const span of spans) {
-      expect(span.props.variants.hidden).toBeDefined();
-      expect(span.props.variants.visible).toBeDefined();
-    }
+  beforeEach(() => {
+    observed = [];
+    top = 5000;
+    Element.prototype.getBoundingClientRect = () => new DOMRect(0, top, 10, 10);
+    globalThis.IntersectionObserver = class {
+      constructor(callback: IntersectionObserverCallback) {
+        enter = () =>
+          callback(
+            [{ isIntersecting: true } as IntersectionObserverEntry],
+            this as unknown as IntersectionObserver,
+          );
+      }
+      observe(el: Element) {
+        observed.push(el);
+      }
+      disconnect() {}
+    } as unknown as typeof IntersectionObserver;
   });
 
-  test("mount trigger animates without waiting on an intersection", () => {
-    const tree: any = MaskedText({
-      text: "Judul",
-      as: "h1",
-      trigger: "mount",
-    });
-
-    expect(tree.props.initial).toBe("hidden");
-    expect(tree.props.animate).toBe("visible");
-    expect(tree.props.whileInView).toBeUndefined();
+  afterEach(() => {
+    globalThis.IntersectionObserver = realObserver;
+    Element.prototype.getBoundingClientRect = realRect;
   });
 
-  test("view trigger waits for the element to scroll in", () => {
-    const tree: any = MaskedText({ text: "Judul", as: "h2" });
-
-    expect(tree.props.initial).toBe("hidden");
-    expect(tree.props.whileInView).toBe("visible");
-    expect(tree.props.animate).toBeUndefined();
+  test("server HTML is already in its final state", () => {
+    const html = renderToStaticMarkup(
+      <PageTransition>
+        <MaskedText as="h1" text="Urusan tanah" />
+        <Reveal>isi</Reveal>
+      </PageTransition>,
+    );
+    expect(html).not.toContain("data-reveal");
+    expect(html).not.toContain("opacity:0");
+    expect(html).not.toContain("page-enter");
   });
 
-  test("the scroll trigger never sits on the clipped word", () => {
-    // A word parked below its `overflow-hidden` mask has an empty intersection
-    // rect, so an observer attached to it can never fire.
-    const tree: any = MaskedText({ text: "Judul Panjang", as: "h2" });
+  test("below the fold it waits, then plays once scrolled in", () => {
+    render(<MaskedText as="h2" text="Judul Panjang" />);
+    const heading = screen.getByRole("heading", { level: 2 });
+    expect(heading.getAttribute("data-reveal")).toBe("wait");
+    // The heading, never a word clipped by its own mask.
+    expect(observed).toEqual([heading]);
+    act(() => enter());
+    expect(heading.getAttribute("data-reveal")).toBe("play");
+  });
 
-    for (const span of wordSpans(tree)) {
-      expect(span.props.whileInView).toBeUndefined();
-      expect(span.props.animate).toBeUndefined();
-      expect(span.props.viewport).toBeUndefined();
-    }
+  test("anything already on screen is left alone", () => {
+    top = 100;
+    render(<MaskedText as="h2" text="Judul" />);
+    const heading = screen.getByRole("heading", { level: 2 });
+    expect(heading.hasAttribute("data-reveal")).toBe(false);
+    expect(observed).toEqual([]);
+  });
+
+  test("the mount trigger is CSS only and needs no observer", () => {
+    const { container } = render(
+      <MaskedText as="h1" text="Urusan tanah" trigger="mount" />,
+    );
+    expect(observed).toEqual([]);
+    expect(container.querySelectorAll(".enter-word").length).toBe(2);
   });
 });
 

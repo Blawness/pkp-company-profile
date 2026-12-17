@@ -21,6 +21,8 @@ describe("ContactForm", () => {
     expect(screen.getByLabelText("Contact.form.name")).toBeInTheDocument();
     expect(screen.getByLabelText("Contact.form.email")).toBeInTheDocument();
     expect(screen.getByLabelText("Contact.form.message")).toBeInTheDocument();
+    expect(screen.getByLabelText("Contact.form.whatsapp")).toBeInTheDocument();
+    expect(screen.getByLabelText("Contact.form.need")).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Common.buttons.send" }),
     ).toBeInTheDocument();
@@ -67,6 +69,76 @@ describe("ContactForm", () => {
       expect(mockFetch).toHaveBeenCalled();
       expect(screen.getByText("Contact.form.success")).toBeInTheDocument();
     });
+  });
+
+  test("sends the optional fields only when filled", async () => {
+    render(<ContactForm />);
+    const fill = (name: string, value: string) =>
+      fireEvent.change(screen.getByLabelText(`Contact.form.${name}`), {
+        target: { value },
+      });
+    const submit = () =>
+      fireEvent.click(
+        screen.getByRole("button", { name: "Common.buttons.send" }),
+      );
+    const sentBody = (call: number) =>
+      JSON.parse((mockFetch.mock.calls as any)[call][1].body);
+    const base = {
+      name: "John Doe",
+      email: "john@example.com",
+      message: "This is a test message that is long enough.",
+    };
+
+    for (const [name, value] of Object.entries(base)) fill(name, value);
+    fill("whatsapp", "bukan nomor");
+    submit();
+    await waitFor(() =>
+      expect(
+        screen.getByText("Contact.form.validation.whatsappInvalid"),
+      ).toBeInTheDocument(),
+    );
+    expect(mockFetch).not.toHaveBeenCalled();
+
+    fill("whatsapp", "+62 812-3456-7890");
+    fill("need", "Contact.topics.batas.title");
+    submit();
+    await waitFor(() => expect(mockFetch).toHaveBeenCalledTimes(1));
+    expect(sentBody(0)).toEqual({
+      ...base,
+      whatsapp: "+62 812-3456-7890",
+      kebutuhan: "Contact.topics.batas.title",
+    });
+
+    // The success panel replaces the form; a second message starts empty.
+    fireEvent.click(await screen.findByText("Contact.form.sendAnother"));
+    for (const [name, value] of Object.entries(base)) fill(name, value);
+    submit();
+    await waitFor(() => expect(mockFetch).toHaveBeenCalledTimes(2));
+    expect(sentBody(1)).toEqual(base);
+  });
+
+  test("keeps the message and offers WhatsApp when sending fails", async () => {
+    mockFetch.mockImplementationOnce(() => Promise.resolve({ ok: false }));
+    render(<ContactForm />);
+    const message = "This is a test message that is long enough.";
+    for (const [name, value] of [
+      ["name", "John Doe"],
+      ["email", "john@example.com"],
+      ["message", message],
+    ]) {
+      fireEvent.change(screen.getByLabelText(`Contact.form.${name}`), {
+        target: { value },
+      });
+    }
+    fireEvent.click(
+      screen.getByRole("button", { name: "Common.buttons.send" }),
+    );
+
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(
+      screen.getByText("Contact.form.errorWhatsapp").closest("a")?.href,
+    ).toStartWith("https://wa.me/");
+    expect(screen.getByLabelText("Contact.form.message").value).toBe(message);
   });
 
   test("stays usable without a Formspree endpoint, via mailto", async () => {

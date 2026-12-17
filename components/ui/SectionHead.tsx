@@ -26,9 +26,7 @@ export function SectionHead({
     >
       {eyebrow && (
         <Reveal y={12}>
-          <div className="text-xs font-semibold uppercase tracking-[0.18em] text-brass">
-            {eyebrow}
-          </div>
+          <div className="eyebrow">{eyebrow}</div>
         </Reveal>
       )}
       <Rule

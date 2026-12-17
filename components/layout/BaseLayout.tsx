@@ -46,8 +46,16 @@ export async function BaseLayout({ children, locale }: BaseLayoutProps) {
     <NextIntlClientProvider messages={messages} locale={locale}>
       <div className="min-h-dvh bg-canvas text-ink">
         <JsonLd data={schemas} />
+        <a
+          href="#isi"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:bg-marker focus:px-5 focus:py-3 focus:text-sm focus:font-semibold focus:text-forest-950"
+        >
+          Lewati ke isi
+        </a>
         <Header />
-        <PageTransition>{children}</PageTransition>
+        <div id="isi" tabIndex={-1} className="outline-none">
+          <PageTransition>{children}</PageTransition>
+        </div>
         <Footer />
       </div>
     </NextIntlClientProvider>

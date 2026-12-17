@@ -1,15 +1,22 @@
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
-import Image from "next/image";
 import { HomeHeroSection } from "@/components/sections/HomeHeroSection";
+import { HomeArticles } from "@/components/home/HomeArticles";
+import { LandToMap } from "@/components/home/LandToMap";
+import { SituationPicker } from "@/components/home/SituationPicker";
+import { MaskedText } from "@/components/animations/MaskedText";
+import { Reveal } from "@/components/animations/Reveal";
+import { ContourField } from "@/components/survey/ContourField";
+import { Button } from "@/components/ui/Button";
 import { Section } from "@/components/ui/Section";
 import { SectionHead } from "@/components/ui/SectionHead";
-import { Button } from "@/components/ui/Button";
-import { IndexedItem } from "@/components/ui/IndexedItem";
-import { FrameReveal } from "@/components/animations/FrameReveal";
+import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
+import { Link } from "@/i18n/routing";
 import { services } from "@/lib/data/services";
-import { FALLBACK_HERO_IMAGE, getHeroImageUrl } from "@/lib/api/pexels";
 import { buildAlternates, buildOpenGraph } from "@/lib/seo/site";
+
+// Beranda tetap statis; artikel yang baru terbit muncul paling lama 5 menit.
+export const revalidate = 300;
 
 export async function generateMetadata({
   params,
@@ -33,136 +40,94 @@ export async function generateMetadata({
 }
 
 export default function Home() {
-  const t = useTranslations("Home");
-  const tCompany = useTranslations("Company");
-  const tButtons = useTranslations("Common.buttons");
   const tServices = useTranslations("Services");
 
   return (
     <main>
-      <HomeHero />
+      <HomeHeroSection />
 
-      <Section tone="canvas">
-        <div className="grid gap-14 md:grid-cols-12 md:items-center">
-          <FrameReveal className="aspect-[4/5] md:col-span-5">
-            <AboutImage />
-          </FrameReveal>
-          <div className="md:col-span-7">
-            <SectionHead
-              eyebrow={t("about.eyebrow")}
-              title={tCompany("name")}
-              lead={tCompany("description")}
-            />
-            <div className="mt-8">
-              <Button href="/tentang-kami" variant="link">
-                {tButtons("moreAboutUs")}
-              </Button>
-            </div>
-          </div>
-        </div>
+      <Section tone="canvas" id="situasi">
+        <SectionHead
+          eyebrow="Mulai dari sini"
+          title="Apa yang sedang Anda hadapi?"
+          lead="Pilih yang paling mirip. Anda akan melihat langkah awal dan dokumen yang sebaiknya disiapkan."
+        />
+        <Reveal className="mt-12">
+          <SituationPicker />
+        </Reveal>
       </Section>
+
+      <LandToMap />
 
       <Section tone="paper">
         <SectionHead
-          eyebrow={t("services.eyebrow")}
-          title={t("services.title")}
-          lead={t("services.lead")}
+          eyebrow="Layanan"
+          title="Dari dokumen sampai patok di lapangan"
         />
-        <div className="mt-12">
-          {services.map((s, i) => (
-            <IndexedItem
-              key={s.id}
-              index={i + 1}
-              title={tServices(`list.${s.id}.title`)}
-              href={`/layanan#${s.id}`}
-            >
-              {tServices(`list.${s.id}.description`)}
-            </IndexedItem>
-          ))}
-        </div>
-      </Section>
-
-      <Section tone="canvas">
-        <SectionHead
-          eyebrow={t("visionMission.eyebrow")}
-          title={t("visionMission.vision")}
-          lead={tCompany("vision")}
-        />
-        <div className="mt-12">
-          <div className="text-xs font-semibold uppercase tracking-[0.18em] text-brass">
-            {t("visionMission.mission")}
-          </div>
-          <ol className="mt-8 grid gap-0">
-            {tCompany.raw("mission").map((m: string, i: number) => (
-              <li
-                key={m}
-                className="grid gap-4 border-t border-hairline py-8 md:grid-cols-[6rem_1fr] md:gap-10"
+        <ul className="mt-12 border-b border-hairline">
+          {services.map(({ id }) => (
+            <li key={id}>
+              <Link
+                href={`/layanan#${id}`}
+                className="group relative grid gap-x-10 gap-y-3 border-t border-hairline py-8 outline-none focus-visible:ring-2 focus-visible:ring-brass md:grid-cols-[1fr_24rem_2rem] md:items-center md:py-11"
               >
-                <span className="text-sm font-semibold tracking-[0.14em] text-brass">
-                  {String(i + 1).padStart(2, "0")}
+                {/* Garis batas yang tergambar dari kiri saat disorot. */}
+                <span
+                  aria-hidden
+                  className="absolute inset-x-0 -top-px h-0.5 origin-left scale-x-0 bg-forest-700 transition-transform duration-500 ease-out group-hover:scale-x-100"
+                />
+                <MaskedText
+                  as="h3"
+                  text={tServices(`list.${id}.title`)}
+                  className="font-display text-h2 max-w-[18ch] transition-colors duration-300 group-hover:text-forest-700"
+                />
+                <p className="text-base leading-7 text-ink-muted">
+                  {serviceSummaries[id]}
+                </p>
+                <span
+                  aria-hidden
+                  className="text-2xl text-forest-700 transition-transform duration-500 ease-out group-hover:translate-x-1.5 max-md:hidden"
+                >
+                  →
                 </span>
-                <span className="max-w-3xl text-base leading-8 text-ink-muted">
-                  {m}
-                </span>
-              </li>
-            ))}
-          </ol>
-        </div>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </Section>
 
-      <Section tone="forest">
-        <div className="grid gap-10 md:grid-cols-12 md:items-end">
-          <div className="md:col-span-8">
-            <div className="font-display text-h2 text-balance">
-              {tCompany("tagline")}
-            </div>
-            <p className="mt-6 max-w-xl text-base leading-8 text-white/70">
-              {t("visionMission.ctaDescription")}
-            </p>
-          </div>
-          <div className="md:col-span-4 md:justify-self-end">
-            <Button href="/kontak" variant="solid" tone="light">
-              {tButtons("contact")}
+      <HomeArticles />
+
+      <Section tone="forest" className="relative isolate overflow-hidden">
+        <ContourField tone="forest" className="bg-white/8" />
+        <MaskedText
+          as="h2"
+          text="Urusan tanah butuh presisi, bukan hanya basa-basi."
+          className="font-display text-display max-w-[18ch] text-balance"
+        />
+        <Reveal delay={0.2}>
+          <p className="mt-6 max-w-[46ch] text-lg leading-8 text-white/80">
+            Ceritakan letak tanahnya, dokumen yang Anda pegang, dan kendalanya.
+            Dari situ kita tentukan langkah pertamanya.
+          </p>
+          <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-5">
+            <WhatsAppButton variant="light" />
+            <Button href="/kontak" variant="link" tone="light">
+              Kontak lainnya
             </Button>
           </div>
-        </div>
+        </Reveal>
       </Section>
     </main>
   );
 }
 
-function AboutImage() {
-  const imageUrl = "https://i.imgur.com/exlWDil.png";
-  return (
-    <Image
-      src={imageUrl}
-      alt="Tentang PT Presisi Konsulindo Prima"
-      fill
-      sizes="(max-width: 768px) 100vw, 42vw"
-      className="object-cover"
-    />
-  );
-}
-
-async function HomeHero() {
-  // Use a fallback image during build time to avoid API calls
-  const imageUrl =
-    (await getHeroImageUrl("business meeting documents contract").catch(
-      () => undefined,
-    )) ?? FALLBACK_HERO_IMAGE;
-  const t = await getTranslations("Home.hero");
-  const tButtons = await getTranslations("Common.buttons");
-
-  return (
-    <HomeHeroSection
-      imageUrl={imageUrl}
-      priority
-      title={t("title")}
-      subtitle={t("subtitle")}
-      primaryHref="/kontak"
-      primaryLabel={tButtons("contact")}
-      secondaryHref="/layanan"
-      secondaryLabel={tButtons("seeServices")}
-    />
-  );
-}
+/** Ringkasan dari `Services.list.*.sections` di messages/id.json. */
+const serviceSummaries: Record<(typeof services)[number]["id"], string> = {
+  "konsultasi-hukum-pertanahan":
+    "Konsultasi masalah hukum tanah, penyusunan legal opinion, dan kepatuhan terhadap aturan pertanahan dan tata ruang.",
+  "pengurusan-sertifikat-tanah":
+    "Pendaftaran pertama kali, Hak Milik, HGB, HGU, Hak Pakai, balik nama, pemecahan, penggabungan, dan LSD.",
+  "pengukuran-lahan":
+    "Pengukuran bidang, identifikasi dan penegasan batas, serta ringkasan hasil ukur untuk administrasi.",
+};

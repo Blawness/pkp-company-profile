@@ -24,6 +24,7 @@ export function Section({
   return (
     <section
       id={id}
+      data-tone={tone}
       // 128px top and bottom stacked to 256px between adjacent section
       // contents — on the shorter bands that was more padding than content.
       className={cn("py-20 md:py-24", toneClass[tone], className)}

@@ -28,13 +28,13 @@ export const AccordionTrigger = React.forwardRef<
       ref={ref}
       className={cn(
         "group flex w-full flex-1 items-center justify-between gap-6 py-6 text-left text-base font-medium text-ink outline-none transition hover:text-forest-700",
-        "focus-visible:ring-2 focus-visible:ring-forest-700/40",
+        "focus-visible:ring-2 focus-visible:ring-forest-700",
         className,
       )}
       {...props}
     >
       <span>{children}</span>
-      <ChevronDown className="h-4 w-4 shrink-0 text-brass transition-transform duration-200 group-data-[state=open]:rotate-180" />
+      <ChevronDown className="h-4 w-4 shrink-0 text-brass-ink transition-transform duration-200 group-data-[state=open]:rotate-180 noscript:hidden" />
     </AccordionPrimitive.Trigger>
   </AccordionPrimitive.Header>
 ));
@@ -50,7 +50,7 @@ export const AccordionContent = React.forwardRef<
     ref={ref}
     forceMount
     className={cn(
-      "overflow-hidden text-base leading-8 text-ink-muted data-[state=closed]:hidden data-[state=open]:animate-accordion-down",
+      "overflow-hidden text-base leading-8 text-ink-muted data-[state=closed]:hidden noscript:block! data-[state=open]:animate-accordion-down",
       className,
     )}
     {...props}
