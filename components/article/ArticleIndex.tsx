@@ -1,6 +1,11 @@
 "use client";
 
-import type { CSSProperties, MouseEvent, ReactNode } from "react";
+import {
+  Suspense,
+  type CSSProperties,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 import { useSearchParams } from "next/navigation";
 import {
   ArticleCard,
@@ -14,19 +19,34 @@ import { cn } from "@/lib/cn";
 export type IndexPost = PostPreview & { categorySlug?: string };
 
 /**
- * Indeks artikel dengan saringan kategori. Saringannya tautan biasa ke
- * `?kategori=`, jadi tanpa JavaScript server yang menyaring. Dengan JavaScript
- * alamatnya diganti di tempat dan daftar berubah tanpa memuat ulang.
+ * Indeks artikel dengan saringan kategori. Halamannya statis (di-cache CDN):
+ * HTML awal memuat semua artikel, lalu `?kategori=` dibaca di browser dan
+ * daftar disaring tanpa memuat ulang.
  */
-export function ArticleIndex({
+export function ArticleIndex(props: Props) {
+  return (
+    <Suspense fallback={<ArticleIndexView {...props} requested={null} />}>
+      <ArticleIndexFiltered {...props} />
+    </Suspense>
+  );
+}
+
+type Props = { posts: IndexPost[]; children: ReactNode };
+
+function ArticleIndexFiltered(props: Props) {
+  return (
+    <ArticleIndexView
+      {...props}
+      requested={useSearchParams().get("kategori")}
+    />
+  );
+}
+
+function ArticleIndexView({
   posts,
   children,
-}: {
-  posts: IndexPost[];
-  children: ReactNode;
-}) {
-  const requested = useSearchParams().get("kategori");
-
+  requested,
+}: Props & { requested: string | null }) {
   const categories = [
     ...new Map(
       posts.flatMap((p) =>
