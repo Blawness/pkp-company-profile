@@ -1,6 +1,7 @@
+import { use } from "react";
 import type { CSSProperties } from "react";
 import { useTranslations } from "next-intl";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { company } from "@/lib/data/company";
 import {
   instagramHandle,
@@ -41,7 +42,14 @@ export async function generateMetadata({
   };
 }
 
-export default function KontakPage() {
+export default function KontakPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  // Tanpa ini next-intl membaca header dan halaman dirender tiap kunjungan.
+  setRequestLocale(use(params).locale);
+
   const t = useTranslations("Contact");
   const tCompany = useTranslations("Company");
 

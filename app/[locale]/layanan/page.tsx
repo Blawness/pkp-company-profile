@@ -1,6 +1,7 @@
+import { use } from "react";
 import type { CSSProperties } from "react";
 import { useTranslations } from "next-intl";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { FrameReveal } from "@/components/animations/FrameReveal";
 import { MaskedText } from "@/components/animations/MaskedText";
 import { Reveal } from "@/components/animations/Reveal";
@@ -36,7 +37,14 @@ export async function generateMetadata({
   };
 }
 
-export default function LayananPage() {
+export default function LayananPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  // Tanpa ini next-intl membaca header dan halaman dirender tiap kunjungan.
+  setRequestLocale(use(params).locale);
+
   const t = useTranslations("Services");
   const tList = useTranslations("Services.list");
 
