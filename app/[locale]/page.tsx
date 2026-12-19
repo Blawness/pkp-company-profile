@@ -1,5 +1,6 @@
+import { use } from "react";
 import { useTranslations } from "next-intl";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { HomeHeroSection } from "@/components/sections/HomeHeroSection";
 import { HomeArticles } from "@/components/home/HomeArticles";
 import { LandToMap } from "@/components/home/LandToMap";
@@ -39,7 +40,14 @@ export async function generateMetadata({
   };
 }
 
-export default function Home() {
+export default function Home({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  // Tanpa ini next-intl membaca header dan halaman dirender tiap kunjungan.
+  setRequestLocale(use(params).locale);
+
   const tServices = useTranslations("Services");
 
   return (
