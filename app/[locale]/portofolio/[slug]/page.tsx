@@ -16,7 +16,13 @@ import { SectionHead } from "@/components/ui/SectionHead";
 import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
 import { Link } from "@/i18n/routing";
 
-export const dynamic = "force-dynamic";
+// Disimpan di CDN, disegarkan tiap 60 detik. Draft mode melewati cache ini.
+export const revalidate = 60;
+
+// Kosong: tiap slug dirender saat pertama dikunjungi, lalu disimpan.
+export function generateStaticParams() {
+  return [];
+}
 
 export async function generateMetadata({
   params,

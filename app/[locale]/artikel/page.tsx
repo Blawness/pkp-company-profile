@@ -9,8 +9,8 @@ import { ContourField } from "@/components/survey/ContourField";
 import { Section } from "@/components/ui/Section";
 import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
 
-// Force dynamic rendering so draftMode().isEnabled is respected on every request.
-export const dynamic = "force-dynamic";
+// Disimpan di CDN, disegarkan tiap 60 detik. Draft mode melewati cache ini.
+export const revalidate = 60;
 
 export async function generateMetadata({
   params,
