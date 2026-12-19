@@ -17,16 +17,22 @@ const intlMiddleware = createIntlMiddleware(routing);
 
 const { auth: combinedAuth } = NextAuth(rbac.authConfig);
 
-export default combinedAuth((req) => {
-  const { pathname } = req.nextUrl;
-  // Admin / login: session is now on req.auth via the wrapper above.
-  // We just let the request through — the admin layout calls requireUser().
+// Admin / login: session is on req.auth via the wrapper. We just let the
+// request through — the admin layout calls requireUser().
+const adminMiddleware = combinedAuth(() => NextResponse.next());
+
+// NextAuth hanya untuk /admin dan /login. Kalau membungkus halaman publik,
+// tiap respons diberi Set-Cookie dan `no-store`, jadi CDN tidak menyimpannya.
+export default function middleware(
+  ...args: Parameters<typeof adminMiddleware>
+) {
+  const { pathname } = args[0].nextUrl;
   if (pathname.startsWith("/admin") || pathname.startsWith("/login")) {
-    return NextResponse.next();
+    return adminMiddleware(...args);
   }
   // Public: hand off to next-intl for locale handling.
-  return intlMiddleware(req);
-});
+  return intlMiddleware(args[0]);
+}
 
 export const config = {
   matcher: ["/((?!api|_next|_vercel|studio|.*\\..*).*)"],

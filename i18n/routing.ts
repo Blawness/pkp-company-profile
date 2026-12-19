@@ -13,6 +13,9 @@ export const routing = defineRouting({
 
   // Always fall back to Indonesian instead of inferring from the browser
   localeDetection: false,
+
+  // Satu bahasa saja: cookie NEXT_LOCALE tidak perlu ditempel ke tiap respons.
+  localeCookie: false,
 });
 
 // Lightweight wrappers around Next.js' navigation APIs

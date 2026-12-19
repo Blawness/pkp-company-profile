@@ -14,7 +14,8 @@ import { SectionHead } from "@/components/ui/SectionHead";
 import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
 import { buildAlternates, buildOpenGraph } from "@/lib/seo/site";
 
-export const dynamic = "force-dynamic";
+// Disimpan di CDN, disegarkan tiap 60 detik. Draft mode melewati cache ini.
+export const revalidate = 60;
 
 export async function generateMetadata({
   params,

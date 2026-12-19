@@ -28,8 +28,13 @@ import {
 } from "@/lib/articles";
 import { buildAlternates, buildOpenGraph } from "@/lib/seo/site";
 
-// Force dynamic rendering so draftMode().isEnabled is respected on every request.
-export const dynamic = "force-dynamic";
+// Disimpan di CDN, disegarkan tiap 60 detik. Draft mode melewati cache ini.
+export const revalidate = 60;
+
+// Kosong: tiap slug dirender saat pertama dikunjungi, lalu disimpan.
+export function generateStaticParams() {
+  return [];
+}
 
 export async function generateMetadata({
   params,
